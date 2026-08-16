@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discovering God's Purpose — A Journey Through the Stars</title>
+<meta name="description" content="Discovering God's Purpose — an interactive Sunday teaching. Why are you here? Journey through the galaxy of God's design for your life.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-void:#05060f;
+    --bg-deep:#0a0e24;
+    --bg-nebula:#141338;
+    --purple:#8b5cf6;
+    --purple-glow:#a78bfa;
+    --blue:#38bdf8;
+    --teal:#2dd4bf;
+    --gold:#fbbf24;
+    --coral:#fb7185;
+    --pink:#f472b6;
+    --text-main:#e8e9f5;
+    --text-dim:#9ca0c4;
+    --text-faint:#5f6390;
+    --card-bg:rgba(20,19,56,0.55);
+    --card-border:rgba(139,92,246,0.25);
+    --font-display: 'Orbitron', 'Space Grotesk', sans-serif;
+    --font-body: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+    --maxw: 880px;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--bg-void);
+    color:var(--text-main);
+    font-family:var(--font-body);
+    line-height:1.7;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+    transition:background .5s ease, color .5s ease;
+  }
+
+  body.loading{overflow:hidden;height:100vh;}
+
+  ::selection{background:var(--purple); color:#fff;}
+
+  /* ---------- SCROLLBAR ---------- */
+  ::-webkit-scrollbar{width:10px;}
+  ::-webkit-scrollbar-track{background:var(--bg-void);}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(var(--purple), var(--blue)); border-radius:10px;}
+
+  /* ================= STARFIELD CANVAS ================= */
+  #starfield{
+    position:fixed; inset:0; z-index:0; width:100%; height:100%;
+    background:radial-gradient(ellipse at 30% 20%, #14123a 0%, #05060f 55%, #020208 100%);
+    transition:background .5s ease;
+  }
+  #starfield canvas{position:absolute; inset:0; width:100%; height:100%;}
+
+  /* ================= LOADER ================= */
+  #loader{
+    position:fixed; inset:0; z-index:9999;
+    background:radial-gradient(ellipse at center, #14123a 0%, #05060f 70%, #010103 100%);
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+    transition:opacity 1.1s ease, visibility 1.1s ease;
+  }
+  #loader.hidden{opacity:0; visibility:hidden; pointer-events:none;}
+
+  .loader-stage{
+    position:relative; width:220px; height:220px; display:flex; align-items:center; justify-content:center;
+  }
+
+  .loader-core{
+    width:28px; height:28px; border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #fff, var(--gold) 40%, var(--coral) 100%);
+    box-shadow:0 0 40px 10px rgba(251,191,36,0.6), 0 0 90px 30px rgba(251,113,133,0.25);
+    animation:corePulse 2.2s ease-in-out infinite;
+    z-index:2;
+  }
+  @keyframes corePulse{
+    0%,100%{transform:scale(1);}
+    50%{transform:scale(1.18);}
+  }
+
+  .loader-ring{
+    position:absolute; border-radius:50%; border:1px solid rgba(139,92,246,0.35);
+    top:50%; left:50%; transform:translate(-50%,-50%);
+  }
+  .loader-ring.r1{width:90px; height:90px; animation:spin 4s linear infinite;}
+  .loader-ring.r2{width:150px; height:150px; border-color:rgba(56,189,248,0.28); animation:spin 7s linear infinite reverse;}
+  .loader-ring.r3{width:210px; height:210px; border-color:rgba(244,114,182,0.22); animation:spin 10s linear infinite;}
+  @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg);}}
+
+  .loader-planet{
+    position:absolute; width:12px; height:12px; border-radius:50%;
+    top:50%; left:50%;
+    box-shadow:0 0 10px 2px currentColor;
+  }
+  .loader-ring.r1 .loader-planet{ background:var(--blue); color:var(--blue); top:-6px; left:calc(50% - 6px);}
+  .loader-ring.r2 .loader-planet{ background:var(--teal); color:var(--teal); top:-6px; left:calc(50% - 6px);}
+  .loader-ring.r3 .loader-planet{ background:var(--pink); color:var(--pink); top:-6px; left:calc(50% - 6px);}
+
+  .loader-text{
+    margin-top:38px; text-align:center; font-family:var(--font-display);
+    letter-spacing:.12em; color:var(--text-dim); font-size:.8rem; text-transform:uppercase;
+  }
+  .loader-title{
+    font-family:var(--font-display); font-weight:700; font-size:1.05rem; color:var(--text-main);
+    letter-spacing:.08em; margin-bottom:10px;
+  }
+  .loader-bar{
+    width:220px; height:3px; background:rgba(255,255,255,0.08); border-radius:3px; margin-top:16px; overflow:hidden;
+  }
+  .loader-bar-fill{
+    height:100%; width:0%; background:linear-gradient(90deg,var(--purple),var(--blue),var(--gold));
+    border-radius:3px; transition:width .18s ease-out;
+  }
+  .loader-pct{margin-top:10px; font-size:.7rem; color:var(--text-faint); letter-spacing:.1em;}
+
+  /* ================= LAYOUT / NAV ================= */
+  .site{position:relative; z-index:1;}
+
+  header.topnav{
+    position:fixed; top:0; left:0; right:0; z-index:500;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 5vw; backdrop-filter:blur(10px);
+    background:linear-gradient(rgba(5,6,15,0.75), rgba(5,6,15,0));
+    transition:background .4s ease;
+  }
+  .brand{
+    font-family:var(--font-display); font-weight:700; font-size:.95rem; letter-spacing:.06em;
+    display:flex; align-items:center; gap:10px; color:var(--text-main);
+  }
+  .brand .dot{width:9px; height:9px; border-radius:50%; background:radial-gradient(circle at 35% 35%,#fff,var(--gold),var(--coral)); box-shadow:0 0 12px 3px rgba(251,191,36,.6);}
+  .nav-progress-wrap{
+    flex:1; max-width:220px; margin:0 20px; height:3px; background:rgba(255,255,255,0.08); border-radius:3px; overflow:hidden; display:none;
+  }
+  .nav-progress-fill{height:100%; width:0%; background:linear-gradient(90deg,var(--purple),var(--blue),var(--gold));}
+  @media(min-width:900px){.nav-progress-wrap{display:block;}}
+
+  .nav-controls{display:flex; align-items:center; gap:10px;}
+
+  .ctrl-btn{
+    background:rgba(255,255,255,0.06); border:1px solid var(--card-border); color:var(--text-main);
+    font-family:var(--font-display); font-size:.7rem; letter-spacing:.06em; padding:8px 12px; border-radius:30px;
+    cursor:pointer; display:flex; align-items:center; gap:6px; transition:background .3s ease, border-color .3s ease;
+  }
+  .ctrl-btn:hover{background:rgba(255,255,255,0.14);}
+  .theme-btn svg{display:block;}
+  .theme-btn .icon-sun{display:none;}
+  body.theme-light .theme-btn .icon-moon{display:none;}
+  body.theme-light .theme-btn .icon-sun{display:block;}
+
+  .lang-switch{
+    display:flex; align-items:center; border:1px solid var(--card-border); border-radius:30px; overflow:hidden;
+    background:rgba(255,255,255,0.06); transition:background .3s ease;
+  }
+  .lang-switch button{
+    border:none; background:transparent; color:var(--text-dim); font-family:var(--font-display);
+    font-size:.68rem; letter-spacing:.05em; padding:8px 13px; cursor:pointer; transition:all .25s ease;
+  }
+  .lang-switch button.active{ background:linear-gradient(90deg,var(--purple),var(--blue)); color:#fff; }
+
+  .menu-toggle{
+    background:rgba(255,255,255,0.06); border:1px solid var(--card-border); color:var(--text-main);
+    font-family:var(--font-display); font-size:.7rem; letter-spacing:.08em; padding:8px 14px; border-radius:30px;
+    cursor:pointer; text-transform:uppercase; transition:background .3s ease;
+  }
+
+  /* Orbit side nav (scrollspy) */
+  .orbit-nav{
+    position:fixed; right:18px; top:50%; transform:translateY(-50%); z-index:400;
+    display:none; flex-direction:column; gap:14px; align-items:center;
+  }
+  @media(min-width:980px){.orbit-nav{display:flex;}}
+  .orbit-nav button{
+    width:9px; height:9px; border-radius:50%; background:rgba(255,255,255,0.18);
+    border:1px solid rgba(255,255,255,0.25); cursor:pointer; padding:0; position:relative; transition:all .3s ease;
+  }
+  .orbit-nav button::after{
+    content:attr(data-label); position:absolute; right:20px; top:50%; transform:translateY(-50%);
+    font-size:.65rem; letter-spacing:.05em; white-space:nowrap; color:var(--text-dim);
+    opacity:0; transition:opacity .25s ease; font-family:var(--font-display); pointer-events:none;
+  }
+  .orbit-nav button:hover::after{opacity:1;}
+  .orbit-nav button.active{background:var(--gold); box-shadow:0 0 10px 3px rgba(251,191,36,.7); transform:scale(1.4);}
+
+  /* ================= HERO ================= */
+  .hero{
+    min-height:100svh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; position:relative; padding:120px 6vw 80px;
+  }
+  .hero-eyebrow{
+    font-family:var(--font-display); text-transform:uppercase; letter-spacing:.35em; font-size:.7rem;
+    color:var(--teal); margin-bottom:22px; opacity:0; animation:fadeUp 1s ease .3s forwards;
+  }
+  .hero h1{
+    font-family:var(--font-display); font-weight:900; font-size:clamp(2.4rem, 7vw, 5rem); line-height:1.08;
+    background:linear-gradient(120deg,#fff 10%, var(--purple-glow) 45%, var(--blue) 70%, var(--gold) 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    opacity:0; animation:fadeUp 1s ease .5s forwards; letter-spacing:.01em;
+  }
+  .hero-sub{
+    margin-top:26px; font-size:clamp(1.05rem,2.4vw,1.35rem); color:var(--text-dim); max-width:640px;
+    opacity:0; animation:fadeUp 1s ease .75s forwards;
+  }
+  .hero-question{
+    margin-top:38px; font-family:var(--font-display); font-size:clamp(1.3rem,3vw,1.9rem); font-weight:700;
+    color:var(--gold); opacity:0; animation:fadeUp 1s ease 1s forwards; text-shadow:0 0 30px rgba(251,191,36,.35);
+  }
+  .hero-meta{
+    margin-top:30px; display:flex; gap:18px; flex-wrap:wrap; justify-content:center;
+    font-size:.8rem; letter-spacing:.05em; color:var(--text-faint); font-family:var(--font-display);
+    opacity:0; animation:fadeUp 1s ease 1.2s forwards;
+  }
+  .hero-meta span{border:1px solid var(--card-border); padding:6px 14px; border-radius:30px; background:rgba(255,255,255,.03);}
+  .scroll-cue{
+    position:absolute; bottom:36px; left:50%; transform:translateX(-50%);
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    color:var(--text-faint); font-size:.65rem; letter-spacing:.2em; text-transform:uppercase;
+    opacity:0; animation:fadeUp 1s ease 1.5s forwards;
+  }
+  .scroll-cue .arrow{width:14px; height:14px; border-right:2px solid var(--text-dim); border-bottom:2px solid var(--text-dim); transform:rotate(45deg); animation:bounce 1.8s ease-in-out infinite;}
+  @keyframes bounce{0%,100%{transform:rotate(45deg) translate(0,0);} 50%{transform:rotate(45deg) translate(6px,6px);}}
+  @keyframes fadeUp{from{opacity:0; transform:translateY(24px);} to{opacity:1; transform:translateY(0);}}
+
+  .hero-planets{position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:-1;}
+  .float-planet{position:absolute; border-radius:50%; filter:blur(0px); opacity:.85; transition:opacity .4s ease;}
+  .fp1{width:120px; height:120px; top:12%; left:8%; background:radial-gradient(circle at 32% 30%, #c4b5fd, var(--purple) 55%, #2e1065 100%); box-shadow:0 0 60px rgba(139,92,246,.35); animation:drift1 22s ease-in-out infinite;}
+  .fp2{width:70px; height:70px; top:65%; right:10%; background:radial-gradient(circle at 32% 30%, #7dd3fc, var(--blue) 55%, #0c4a6e 100%); box-shadow:0 0 40px rgba(56,189,248,.35); animation:drift2 18s ease-in-out infinite;}
+  .fp3{width:40px; height:40px; top:22%; right:18%; background:radial-gradient(circle at 32% 30%, #fde68a, var(--gold) 60%, #78350f 100%); box-shadow:0 0 30px rgba(251,191,36,.4); animation:drift3 14s ease-in-out infinite;}
+  .fp4{width:26px; height:26px; bottom:14%; left:16%; background:radial-gradient(circle at 32% 30%, #fbcfe8, var(--pink) 60%, #831843 100%); box-shadow:0 0 24px rgba(244,114,182,.4); animation:drift2 16s ease-in-out infinite reverse;}
+  @keyframes drift1{0%,100%{transform:translate(0,0) rotate(0deg);} 50%{transform:translate(18px,-24px) rotate(8deg);}}
+  @keyframes drift2{0%,100%{transform:translate(0,0);} 50%{transform:translate(-22px,18px);}}
+  @keyframes drift3{0%,100%{transform:translate(0,0);} 50%{transform:translate(14px,14px);}}
+
+  /* ================= SECTIONS ================= */
+  main{position:relative; z-index:1;}
+  .section{
+    padding:110px 6vw; position:relative; max-width:1100px; margin:0 auto;
+  }
+  .section-inner{max-width:var(--maxw); margin:0 auto;}
+  .section-tag{
+    font-family:var(--font-display); font-size:.72rem; letter-spacing:.3em; text-transform:uppercase;
+    color:var(--teal); margin-bottom:16px; display:flex; align-items:center; gap:12px;
+  }
+  .section-tag .num{
+    width:34px; height:34px; border-radius:50%; border:1px solid var(--card-border);
+    display:flex; align-items:center; justify-content:center; font-family:var(--font-display);
+    color:var(--text-main); font-size:.8rem; background:rgba(139,92,246,.08); flex-shrink:0;
+  }
+  .section h2{
+    font-family:var(--font-display); font-weight:700; font-size:clamp(1.6rem,4vw,2.6rem); line-height:1.2;
+    margin-bottom:22px; color:var(--text-main);
+  }
+  .section p{color:var(--text-dim); font-size:1.05rem; margin-bottom:16px;}
+  .section p strong{color:var(--text-main); font-weight:600;}
+  .lede{font-size:1.18rem !important; color:var(--text-main) !important;}
+
+  .reveal{opacity:0; transform:translateY(36px); transition:opacity .8s ease, transform .8s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+  .reveal.d1{transition-delay:.08s;} .reveal.d2{transition-delay:.16s;} .reveal.d3{transition-delay:.24s;}
+
+  /* scripture callout */
+  .scripture{
+    margin:26px 0; padding:26px 28px; border-radius:16px; position:relative;
+    background:var(--card-bg); border:1px solid var(--card-border);
+    backdrop-filter:blur(6px);
+    box-shadow:0 10px 40px -20px rgba(139,92,246,0.4);
+    transition:background .4s ease, border-color .4s ease;
+  }
+  .scripture::before{
+    content:"✦"; position:absolute; top:-14px; left:24px; background:var(--bg-void); padding:0 8px;
+    color:var(--gold); font-size:1.1rem; transition:background .4s ease;
+  }
+  .scripture blockquote{
+    font-size:1.15rem; font-style:italic; color:var(--text-main); line-height:1.6;
+  }
+  .scripture cite{
+    display:block; margin-top:14px; font-style:normal; font-family:var(--font-display);
+    font-size:.75rem; letter-spacing:.1em; color:var(--teal); text-transform:uppercase;
+  }
+
+  /* highlight key statement */
+  .key-statement{
+    margin:28px 0; padding:22px 26px; border-left:3px solid var(--gold); background:rgba(251,191,36,.06);
+    border-radius:4px 14px 14px 4px; font-size:1.08rem; color:var(--text-main); font-weight:500;
+  }
+
+  /* constellation list */
+  .constellation{list-style:none; margin:20px 0; display:grid; gap:10px;}
+  .constellation li{
+    display:flex; align-items:flex-start; gap:12px; color:var(--text-dim); font-size:1rem;
+    padding:10px 14px; border-radius:10px; transition:background .25s ease;
+  }
+  .constellation li:hover{background:rgba(255,255,255,.04);}
+  .constellation li::before{
+    content:"★"; color:var(--purple-glow); font-size:.85rem; margin-top:3px; flex-shrink:0;
+    text-shadow:0 0 8px rgba(167,139,250,.7);
+  }
+  .constellation.crossed li::before{content:"✕"; color:var(--coral); opacity:.6;}
+  .constellation.crossed li{color:var(--text-faint); text-decoration:line-through; text-decoration-color:rgba(251,113,133,.4);}
+
+  .pill-row{display:flex; flex-wrap:wrap; gap:10px; margin:20px 0;}
+  .pill{
+    padding:9px 16px; border-radius:30px; font-size:.88rem; color:var(--text-main);
+    background:rgba(255,255,255,.05); border:1px solid var(--card-border); transition:background .4s ease;
+  }
+
+  .two-col{display:grid; gap:26px; grid-template-columns:1fr; margin:26px 0;}
+  @media(min-width:720px){.two-col{grid-template-columns:1fr 1fr;}}
+  .mini-card{
+    background:var(--card-bg); border:1px solid var(--card-border); border-radius:16px; padding:22px 22px;
+    transition:background .4s ease, border-color .4s ease;
+  }
+  .mini-card h4{font-family:var(--font-display); font-size:.85rem; letter-spacing:.05em; color:var(--gold); margin-bottom:10px; text-transform:uppercase;}
+  .mini-card p{margin:0; font-size:.98rem;}
+
+  .quote-bubble{
+    margin:22px 0; padding:20px 24px; border-radius:16px; background:rgba(56,189,248,.07);
+    border:1px dashed rgba(56,189,248,.35); font-style:italic; color:var(--text-main); font-size:1.05rem;
+  }
+
+  /* Alternating section accent glows */
+  .section::after{
+    content:""; position:absolute; width:420px; height:420px; border-radius:50%; z-index:-1; filter:blur(90px); opacity:.14;
+    top:10%; pointer-events:none;
+  }
+  .accent-purple::after{background:var(--purple); left:-140px;}
+  .accent-blue::after{background:var(--blue); right:-140px;}
+  .accent-gold::after{background:var(--gold); left:-140px;}
+  .accent-coral::after{background:var(--coral); right:-140px;}
+  .accent-teal::after{background:var(--teal); left:-140px;}
+  .accent-pink::after{background:var(--pink); right:-140px;}
+
+  /* ================= VIDEO PLACEHOLDER ================= */
+  .video-slot{
+    margin:70px auto; max-width:760px; border-radius:22px; overflow:hidden; position:relative;
+    background:linear-gradient(135deg, #14123a, #0a0e24 60%);
+    border:1px solid var(--card-border);
+    box-shadow:0 30px 80px -30px rgba(139,92,246,.5);
+    transition:background .4s ease, border-color .4s ease;
+  }
+  .video-slot .video-label{
+    display:flex; align-items:center; justify-content:space-between; padding:14px 20px;
+    font-family:var(--font-display); font-size:.7rem; letter-spacing:.15em; text-transform:uppercase;
+    color:var(--text-dim); border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  .video-slot .video-label .rec{display:flex; align-items:center; gap:8px; color:var(--coral);}
+  .video-slot .video-label .rec .dotblink{width:8px; height:8px; border-radius:50%; background:var(--coral); animation:blink 1.4s infinite;}
+  @keyframes blink{0%,100%{opacity:1;} 50%{opacity:.25;}}
+  .video-frame{position:relative; aspect-ratio:16/9; width:100%; background:#050714;}
+  .video-frame video{width:100%; height:100%; object-fit:cover; display:block; background:#050714;}
+  .video-frame .placeholder-overlay{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:14px; background:radial-gradient(circle at center, rgba(139,92,246,.15), transparent 65%);
+    pointer-events:none;
+  }
+  .play-icon{
+    width:64px; height:64px; border-radius:50%; border:2px solid rgba(255,255,255,.35);
+    display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px);
+    background:rgba(255,255,255,.06);
+  }
+  .play-icon::after{content:""; border-style:solid; border-width:11px 0 11px 18px; border-color:transparent transparent transparent #fff; margin-left:4px;}
+  .placeholder-overlay .ph-title{font-family:var(--font-display); font-size:.95rem; letter-spacing:.04em; color:var(--text-main);}
+  .placeholder-overlay .ph-sub{font-size:.8rem; color:var(--text-faint); max-width:320px; text-align:center; padding:0 20px;}
+  .video-slot .video-caption{padding:16px 20px; font-size:.9rem; color:var(--text-dim); border-top:1px solid rgba(255,255,255,.06);}
+
+  /* ================= FRAMEWORK DIAGRAM ================= */
+  .framework{margin:40px 0; display:flex; flex-direction:column; align-items:center; gap:0;}
+  .fw-step{
+    position:relative; width:100%; max-width:420px; text-align:center; padding:18px 22px; border-radius:16px;
+    background:var(--card-bg); border:1px solid var(--card-border); font-family:var(--font-display);
+    font-size:.95rem; letter-spacing:.04em; color:var(--text-main); z-index:1; transition:background .4s ease, border-color .4s ease;
+  }
+  .fw-step .fw-num{display:block; font-size:.65rem; color:var(--text-faint); letter-spacing:.2em; margin-bottom:6px;}
+  .fw-connector{width:2px; height:34px; background:linear-gradient(var(--purple), var(--blue)); margin:0 auto; position:relative;}
+  .fw-connector::after{
+    content:""; position:absolute; bottom:-1px; left:50%; transform:translateX(-50%);
+    width:0; height:0; border-left:5px solid transparent; border-right:5px solid transparent; border-top:7px solid var(--blue);
+  }
+  .fw-step:nth-child(4n+1){box-shadow:0 0 30px -10px rgba(139,92,246,.5);}
+  .fw-step:nth-child(4n+2){box-shadow:0 0 30px -10px rgba(56,189,248,.5);}
+  .fw-step:nth-child(4n+3){box-shadow:0 0 30px -10px rgba(45,212,191,.5);}
+  .fw-step:nth-child(4n){box-shadow:0 0 30px -10px rgba(251,191,36,.5);}
+
+  /* ================= FIVE QUESTIONS FLIP CARDS ================= */
+  .question-grid{display:grid; gap:20px; grid-template-columns:1fr; margin:32px 0;}
+  @media(min-width:640px){.question-grid{grid-template-columns:1fr 1fr;}}
+  .flip-card{perspective:1200px; height:190px; cursor:pointer;}
+  .flip-inner{position:relative; width:100%; height:100%; transition:transform .7s cubic-bezier(.4,.2,.2,1); transform-style:preserve-3d;}
+  .flip-card.flipped .flip-inner{transform:rotateY(180deg);}
+  .flip-front, .flip-back{
+    position:absolute; inset:0; backface-visibility:hidden; border-radius:18px; padding:22px;
+    display:flex; flex-direction:column; justify-content:center; gap:10px;
+    border:1px solid var(--card-border);
+  }
+  .flip-front{background:var(--card-bg); transition:background .4s ease;}
+  .flip-front .q-num{font-family:var(--font-display); font-size:.7rem; color:var(--gold); letter-spacing:.15em;}
+  .flip-front h4{font-size:1.08rem; color:var(--text-main); font-weight:600; line-height:1.4;}
+  .flip-front .tap-hint{margin-top:auto; font-size:.7rem; color:var(--text-faint); letter-spacing:.05em;}
+  .flip-back{background:linear-gradient(135deg, rgba(139,92,246,.22), rgba(56,189,248,.14)); transform:rotateY(180deg);}
+  .flip-back p{color:var(--text-main); font-size:.95rem; margin:0;}
+
+  /* ================= LAUNCH SEQUENCE STEPS ================= */
+  .launch-seq{position:relative; margin:36px 0; padding-left:34px; border-left:2px solid rgba(139,92,246,.3);}
+  .launch-item{position:relative; padding-bottom:34px;}
+  .launch-item:last-child{padding-bottom:0;}
+  .launch-item::before{
+    content:""; position:absolute; left:-40px; top:2px; width:14px; height:14px; border-radius:50%;
+    background:var(--bg-void); border:2px solid var(--gold); box-shadow:0 0 10px 2px rgba(251,191,36,.5);
+    transition:background .4s ease;
+  }
+  .launch-item h4{font-family:var(--font-display); font-size:1rem; color:var(--text-main); margin-bottom:6px;}
+  .launch-item h4 span{color:var(--teal); margin-right:8px;}
+  .launch-item p{margin:0; font-size:.95rem; color:var(--text-dim);}
+  .launch-item .verse-tag{display:inline-block; margin-top:8px; font-size:.72rem; letter-spacing:.08em; color:var(--purple-glow); font-family:var(--font-display);}
+
+  /* ================= CENTRAL MESSAGE ================= */
+  .central-message{
+    text-align:center; padding:100px 6vw; position:relative; max-width:900px; margin:0 auto;
+  }
+  .central-message .cm-tag{font-family:var(--font-display); letter-spacing:.3em; font-size:.72rem; color:var(--coral); text-transform:uppercase; margin-bottom:26px;}
+  .central-message .cm-line{
+    font-family:var(--font-display); font-weight:700; font-size:clamp(1.3rem,3.4vw,2.1rem); line-height:1.5;
+    background:linear-gradient(120deg,#fff, var(--purple-glow), var(--blue)); -webkit-background-clip:text; background-clip:text; color:transparent;
+    margin-bottom:22px;
+  }
+
+  /* ================= PRAYER ================= */
+  .prayer-section{
+    max-width:820px; margin:0 auto; padding:100px 6vw; position:relative;
+  }
+  .prayer-card{
+    padding:46px 38px; border-radius:26px; background:radial-gradient(circle at 30% 0%, rgba(139,92,246,.16), rgba(10,14,36,.7) 60%);
+    border:1px solid var(--card-border); box-shadow:0 40px 100px -40px rgba(139,92,246,.6);
+    transition:background .4s ease, border-color .4s ease;
+  }
+  .prayer-card h2{font-family:var(--font-display); font-size:1.6rem; margin-bottom:22px; text-align:center;}
+  .prayer-card p{color:var(--text-main); font-size:1.05rem; margin-bottom:16px; opacity:.92;}
+  .prayer-card p em{color:var(--gold); font-style:normal;}
+
+  /* ================= FINAL STATEMENT ================= */
+  .final-statement{
+    text-align:center; padding:110px 6vw 160px; max-width:760px; margin:0 auto; position:relative;
+  }
+  .final-statement blockquote{
+    font-family:var(--font-display); font-size:clamp(1.2rem,3vw,1.7rem); line-height:1.6; color:var(--text-main); font-weight:500;
+  }
+  .final-statement .fs-mark{font-size:3rem; color:var(--purple-glow); opacity:.5; line-height:0.4; display:block; margin-bottom:14px;}
+
+  footer{
+    text-align:center; padding:50px 6vw 60px; color:var(--text-faint); font-size:.85rem; position:relative;
+    border-top:1px solid rgba(255,255,255,.06);
+  }
+  footer .brand{justify-content:center; margin-bottom:12px;}
+
+  /* Responsive tune */
+  @media(max-width:600px){
+    .section{padding:80px 6vw;}
+    .hero{padding:130px 6vw 70px;}
+  }
+  @media(max-width:480px){
+    header.topnav{padding:12px 4vw;}
+    .brand{font-size:.7rem;}
+    .brand .dot{width:7px; height:7px;}
+    .nav-controls{gap:6px;}
+    .ctrl-btn{padding:7px 9px;}
+    .lang-switch button{padding:7px 9px; font-size:.6rem;}
+    .menu-toggle{display:none;}
+  }
+
+  .badge-illustration{
+    display:inline-flex; align-items:center; gap:8px; font-family:var(--font-display); font-size:.7rem;
+    letter-spacing:.12em; text-transform:uppercase; color:var(--gold); margin-bottom:18px;
+  }
+  .badge-illustration::before{content:"▸"; }
+
+
+  /* ================= ABOUT / CREATOR ================= */
+  .about-card{
+    display:flex; flex-direction:column; align-items:center; gap:32px; text-align:center;
+    background:var(--card-bg); border:1px solid var(--card-border); border-radius:26px; padding:44px 34px;
+    transition:background .4s ease, border-color .4s ease; margin-top:10px;
+  }
+  @media(min-width:760px){
+    .about-card{flex-direction:row; align-items:flex-start; text-align:left; gap:40px; padding:48px;}
+  }
+  .about-photo-wrap{
+    position:relative; flex-shrink:0; width:160px; height:160px; border-radius:50%;
+    box-shadow:0 0 40px -6px rgba(139,92,246,.55);
+  }
+  .about-photo-wrap::before{
+    content:""; position:absolute; inset:-5px; border-radius:50%; z-index:0;
+    background:conic-gradient(from 0deg, var(--purple), var(--blue), var(--teal), var(--gold), var(--coral), var(--purple));
+    animation:aboutRing 10s linear infinite;
+  }
+  @keyframes aboutRing{ to{ transform:rotate(360deg); } }
+  .about-photo{
+    position:relative; z-index:1; width:100%; height:100%; border-radius:50%; object-fit:cover; display:block; border:4px solid var(--bg-void);
+    transition:border-color .4s ease;
+  }
+  .about-tagline{
+    font-family:var(--font-display); letter-spacing:.08em; color:var(--gold); font-weight:600; font-size:.9rem;
+    text-transform:uppercase; margin-top:4px;
+  }
+  .about-links{display:flex; gap:14px; flex-wrap:wrap; margin-top:20px; justify-content:center;}
+  @media(min-width:760px){.about-links{justify-content:flex-start;}}
+  .about-link{
+    display:inline-flex; align-items:center; gap:8px; padding:10px 18px; border-radius:30px;
+    background:rgba(255,255,255,.06); border:1px solid var(--card-border); color:var(--text-main);
+    font-family:var(--font-display); font-size:.75rem; letter-spacing:.04em; text-decoration:none;
+    transition:background .3s ease, transform .2s ease;
+  }
+  .about-link svg{flex-shrink:0; color:var(--teal);}
+  .about-link:hover{background:rgba(255,255,255,.14); transform:translateY(-2px);}
+  body.theme-light .about-link{background:rgba(30,20,80,.05);}
+  body.theme-light .about-link:hover{background:rgba(30,20,80,.1);}
+
+  .ctrl-btn.about-btn{text-decoration:none; text-transform:uppercase;}
+
+  .cm-tag{display:flex; align-items:center; justify-content:center; gap:8px;}
+  .cm-tag .tag-icon{color:var(--coral); flex-shrink:0;}
+  .prayer-card h2{display:flex; align-items:center; justify-content:center; gap:10px;}
+  .prayer-card h2 .tag-icon-lg{color:var(--gold); flex-shrink:0;}
+
+  /* ================= LIGHT THEME ("DAYBREAK GALAXY") ================= */
+  body.theme-light{
+    --bg-void:#f3f4fc;
+    --bg-deep:#e8eaf7;
+    --bg-nebula:#ffffff;
+    --text-main:#1c1d3a;
+    --text-dim:#4b4e78;
+    --text-faint:#7679a3;
+    --card-bg:rgba(255,255,255,0.62);
+    --card-border:rgba(124,58,237,0.22);
+  }
+  body.theme-light #starfield{
+    background:radial-gradient(ellipse at 30% 10%, #eef0fd 0%, #f7f8fe 55%, #ffffff 100%);
+  }
+  body.theme-light header.topnav{
+    background:linear-gradient(rgba(243,244,252,0.88), rgba(243,244,252,0));
+  }
+  body.theme-light .hero h1{
+    background:linear-gradient(120deg,var(--purple) 5%, var(--blue) 55%, #d97706 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  body.theme-light .hero-question{color:#b45309; text-shadow:none;}
+  body.theme-light .central-message .cm-line{
+    background:linear-gradient(120deg,var(--purple) 10%, var(--blue) 90%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  body.theme-light .video-slot{background:linear-gradient(135deg, #ffffff, #edf0fb 60%);}
+  body.theme-light .prayer-card{background:radial-gradient(circle at 30% 0%, rgba(139,92,246,.10), rgba(255,255,255,.88) 60%);}
+  body.theme-light .menu-toggle,
+  body.theme-light .ctrl-btn,
+  body.theme-light .lang-switch{background:rgba(30,20,80,0.05);}
+  body.theme-light .ctrl-btn:hover{background:rgba(30,20,80,0.1);}
+  body.theme-light .orbit-nav button{background:rgba(30,20,80,0.18); border-color:rgba(30,20,80,0.22);}
+  body.theme-light .float-planet{opacity:.55;}
+  body.theme-light .hero-meta span,
+  body.theme-light .pill{background:rgba(30,20,80,0.035);}
+  body.theme-light .loader-bar{background:rgba(0,0,0,0.08);}
+  body.theme-light .constellation li:hover{background:rgba(30,20,80,0.04);}
+  body.theme-light .key-statement{background:rgba(217,119,6,.08);}
+  body.theme-light .quote-bubble{background:rgba(56,189,248,.09); color:var(--text-main);}
+  body.theme-light footer{border-top-color:rgba(0,0,0,.06);}
+  body.theme-light .video-slot .video-label,
+  body.theme-light .video-slot .video-caption{border-color:rgba(0,0,0,.06);}
+</style>
+</head>
+<body class="loading">
+
+<!-- ============================================================ LOADER ============================================================ -->
+<div id="loader">
+  <div class="loader-stage">
+    <div class="loader-ring r3"><span class="loader-planet"></span></div>
+    <div class="loader-ring r2"><span class="loader-planet"></span></div>
+    <div class="loader-ring r1"><span class="loader-planet"></span></div>
+    <div class="loader-core"></div>
+  </div>
+  <div class="loader-title" data-i18n="brand.title">Discovering God's Purpose</div>
+  <div class="loader-text" id="loaderStatus">Charting the galaxy&hellip;</div>
+  <div class="loader-bar"><div class="loader-bar-fill" id="loaderFill"></div></div>
+  <div class="loader-pct" id="loaderPct">0%</div>
+</div>
+
+<!-- ============================================================ STARFIELD ============================================================ -->
+<div id="starfield"><canvas id="starCanvas"></canvas></div>
+
+<div class="site">
+  <!-- ============================================================ TOP NAV ============================================================ -->
+  <header class="topnav">
+    <div class="brand"><span class="dot"></span><span data-i18n="brand.title">Discovering God's Purpose</span></div>
+    <div class="nav-progress-wrap"><div class="nav-progress-fill" id="navProgress"></div></div>
+    <div class="nav-controls">
+      <div class="lang-switch" id="langSwitch" role="group" aria-label="Language">
+        <button type="button" data-lang="en" class="active">EN</button>
+        <button type="button" data-lang="pl">PL</button>
+      </div>
+      <button type="button" class="ctrl-btn theme-btn" id="themeToggle" aria-label="Toggle dark or light mode">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.6 4.6l1.7 1.7M17.7 17.7l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.6 19.4l1.7-1.7M17.7 6.3l1.7-1.7"/></svg>
+      </button>
+      <a class="ctrl-btn about-btn" href="#about" data-i18n="nav.about">About</a>
+      <a class="menu-toggle" href="#framework" data-i18n="nav.map">Purpose Map ↓</a>
+    </div>
+  </header>
+
+  <!-- Orbit scrollspy nav -->
+  <nav class="orbit-nav" id="orbitNav">
+    <button data-target="hero" data-label="Launch"></button>
+    <button data-target="sec1" data-label="What Is Purpose" data-label-pl="Czym jest cel"></button>
+    <button data-target="sec2" data-label="Begins With God" data-label-pl="Zaczyna się od Boga"></button>
+    <button data-target="sec3" data-label="Bigger Than Career" data-label-pl="Większy niż kariera"></button>
+    <button data-target="sec4" data-label="Who You Become" data-label-pl="Kim się stajesz"></button>
+    <button data-target="sec5" data-label="Surrender" data-label-pl="Poddanie"></button>
+    <button data-target="sec6" data-label="Relationship" data-label-pl="Relacja z Bogiem"></button>
+    <button data-target="sec7" data-label="Your Gifts" data-label-pl="Twoje dary"></button>
+    <button data-target="sec8" data-label="Current Season" data-label-pl="Obecny sezon"></button>
+    <button data-target="sec9" data-label="Not Always Easy" data-label-pl="Niełatwe życie"></button>
+    <button data-target="sec10" data-label="Kingdom Impact" data-label-pl="Wpływ Królestwa"></button>
+    <button data-target="questions" data-label="5 Questions" data-label-pl="5 pytań"></button>
+    <button data-target="framework" data-label="The Framework" data-label-pl="Model celu"></button>
+    <button data-target="steps" data-label="Launch Sequence" data-label-pl="Sekwencja startu"></button>
+    <button data-target="prayer" data-label="Closing Prayer" data-label-pl="Modlitwa końcowa"></button>
+    <button data-target="about" data-label="About" data-label-pl="O mnie"></button>
+  </nav>
+
+  <main>
+    <!-- ============================================================ HERO ============================================================ -->
+    <section class="hero" id="hero">
+      <div class="hero-planets">
+        <div class="float-planet fp1"></div>
+        <div class="float-planet fp2"></div>
+        <div class="float-planet fp3"></div>
+        <div class="float-planet fp4"></div>
+      </div>
+      <div class="hero-eyebrow" data-i18n="hero.eyebrow">A Sunday Teaching · Lesson One</div>
+      <h1 data-i18n="hero.h1">Discovering<br>God's Purpose</h1>
+      <p class="hero-sub" data-i18n="hero.sub">Somewhere among a hundred billion galaxies, on a small blue planet, orbiting an ordinary star &mdash; you were made on purpose, for a purpose.</p>
+      <div class="hero-question" data-i18n="hero.question">"Why are you here?"</div>
+      <div class="hero-meta">
+        <span data-i18n="hero.meta1">25&ndash;30 Minute Teaching</span>
+        <span data-i18n="hero.meta2">Ephesians 2:10</span>
+        <span data-i18n="hero.meta3">Interactive Study</span>
+      </div>
+      <a href="#sec1" class="scroll-cue"><span data-i18n="hero.scrollcue">Begin the Journey</span><span class="arrow"></span></a>
+    </section>
+
+    <!-- ============================================================ SECTION 1 ============================================================ -->
+    <section class="section reveal accent-purple" id="sec1">
+      <div class="section-inner">
+        <div class="section-tag reveal"><span class="num">01</span> <span data-i18n="sec1.tag">Opening &mdash; What Is Purpose?</span></div>
+        <h2 class="reveal" data-i18n="sec1.h2">Every star was placed on purpose.<br>So were you.</h2>
+        <p class="reveal lede" data-i18n="sec1.lede">Purpose is God's intended reason and assignment for a person's life &mdash; the good works He has prepared for them to walk in, ultimately for His glory.</p>
+
+        <div class="scripture reveal" data-i18n="sec1.scripture">
+          <blockquote>&ldquo;For we are His workmanship, created in Christ Jesus for good works, which God prepared beforehand that we should walk in them.&rdquo;</blockquote>
+          <cite>Ephesians 2:10</cite>
+        </div>
+
+        <p class="reveal" data-i18n="sec1.p1">Purpose begins with a simple truth: <strong>you were created intentionally.</strong> You are not simply alive to&hellip;</p>
+
+        <ul class="constellation crossed reveal" data-i18n="sec1.list">
+          <li>Get a job</li>
+          <li>Make money</li>
+          <li>Get married</li>
+          <li>Have children</li>
+          <li>Buy a house</li>
+          <li>Retire</li>
+          <li>Die</li>
+        </ul>
+
+        <p class="reveal" data-i18n="sec1.p2">Those things may be part of your life, but they are not necessarily the ultimate reason for your existence. The Bible says we are God's workmanship, created for good works that He prepared beforehand.</p>
+
+        <div class="quote-bubble reveal" data-i18n="sec1.quote">Question for the group: <strong>&ldquo;If God created me intentionally, what did He create me to do?&rdquo;</strong><br>That is where the journey of discovering purpose begins.</div>
+      </div>
+    </section>
+
+    <!-- ============================================================ SECTION 2 ============================================================ -->
+    <section class="section reveal accent-blue" id="sec2">
+      <div class="section-inner">
+        <div class="section-tag reveal"><span class="num">02</span> <span data-i18n="sec2.tag">Purpose Begins With God, Not With Us</span></div>
+        <h2 class="reveal" data-i18n="sec2.h2">Stop asking God to bless your orbit.<br>Ask what orbit He's designed.</h2>
+
+        <div class="scripture reveal" data-i18n="sec2.scripture1">
+          <blockquote>&ldquo;But seek first the kingdom of God and His righteousness, and all these things shall be added to you.&rdquo;</blockquote>
+          <cite>Matthew 6:33</cite>
+        </div>
+
+        <p class="reveal" data-i18n="sec2.p1">One of the biggest mistakes we can make is asking: <em>&ldquo;God, what is YOUR purpose for MY plans?&rdquo;</em></p>
+        <p class="reveal" data-i18n="sec2.p2">Instead, we should ask: <strong>&ldquo;God, what are YOUR plans, and how do You want me to participate in them?&rdquo;</strong></p>
+
+        <div class="scripture reveal" data-i18n="sec2.scripture2">
+          <blockquote>&ldquo;I have been crucified with Christ and I no longer live, but Christ lives in me. The life I now live in the body, I live by faith in the Son of God, who loved me and gave himself for me.&rdquo;</blockquote>
+          <cite>Galatians 2:20 (NIV)</cite>
+        </div>
+
+        <p class="reveal" data-i18n="sec2.p3">Purpose isn't primarily about getting God to bless our plans. <strong>It's about surrendering our plans to God.</strong></p>
+
+        <div class="mini-card reveal" data-i18n="sec2.card">
+          <h4>Practical Application</h4>
+          <p>Before making major decisions about career, relationships, business, education, finances, or ministry &mdash; ask: <em>&ldquo;Does this help me seek God's Kingdom?&rdquo;</em></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ SECTION 3 ============================================================ -->
+    <section class="section reveal accent-gold" id="sec3">
+      <div class="section-inner">
+        <div class="section-tag reveal"><span class="num">03</span> <span data-i18n="sec3.tag">God's Purpose Is Bigger Than Your Career</span></div>
+        <h2 class="reveal" data-i18n="sec3.h2">Your job title is a spacecraft.<br>It is not the destination.</h2>
+        <p class="reveal" data-i18n="sec3.p1">Someone might say, <em>&ldquo;My purpose is to be a software developer.&rdquo;</em> That's probably too narrow. Software development is a <strong>vehicle</strong> through which purpose can be expressed.</p>
+
+        <p class="reveal" data-i18n="sec3.p2">Your purpose can be expressed through:</p>
+        <div class="pill-row reveal" data-i18n="sec3.pills">
+          <span class="pill">Your Profession</span><span class="pill">Business</span><span class="pill">Church</span>
+          <span class="pill">Family</span><span class="pill">Friendships</span><span class="pill">Creativity</span>
+          <span class="pill">Leadership</span><span class="pill">Service</span><span class="pill">Community</span>
+        </div>
+
+        <div class="scripture reveal" data-i18n="sec3.scripture">
+          <blockquote>&ldquo;And whatever you do, do it heartily, as to the Lord and not to men.&rdquo;</blockquote>
+          <cite>Colossians 3:23</cite>
+        </div>
+
+        <p class="reveal" data-i18n="sec3.p3">The Bible doesn't say <em>&ldquo;whatever ministry you do&rdquo;</em> &mdash; it says <strong>&ldquo;whatever you do.&rdquo;</strong> Your workplace can become a place where you glorify God. Your business can become a place where you demonstrate integrity. Your skills can become tools for serving people.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ VIDEO SLOT 1 ============================================================ -->
+    <div class="video-slot reveal" id="video1">
+      <div class="video-label"><span data-i18n="video1.label">Illustration &middot; Transmission 01</span><span class="rec"><span class="dotblink"></span> <span data-i18n="video.yourspace">Your Space</span></span></div>
+      <div class="video-frame">
+        <!-- Replace the src below with your own short illustration video for this point (career as a vehicle, not the destination). Remove the placeholder-overlay div once a real video is added, or leave it as a poster fallback. -->
+        <video controls preload="none" poster="data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='450'%3E%3Crect width='800' height='450' fill='%230a0e24'/%3E%3C/svg%3E">
+          <source src="" type="video/mp4">
+        </video>
+        <div class="placeholder-overlay">
+          <div class="play-icon"></div>
+          <div class="ph-title" data-i18n="video.comingsoon">Short Illustration Coming Soon</div>
+          <div class="ph-sub" data-i18n="video1.sub">Vehicle vs. Destination &mdash; drop your video file here</div>
+        </div>
+      </div>
+      <div class="video-caption" data-i18n="video1.caption">A short story or illustration on how our profession is the vehicle for purpose &mdash; not the purpose itself.</div>
+    </div>
+
+    <!-- ============================================================ SECTION 4 ============================================================ -->
+    <section class="section reveal accent-coral" id="sec4">
+      <div class="section-inner">
+        <div class="section-tag reveal"><span class="num">04</span> <span data-i18n="sec4.tag">Purpose Is Connected to Who You Become</span></div>
+        <h2 class="reveal" data-i18n="sec4.h2">Purpose isn't just a mission.<br>It's a transformation.</h2>
+
+        <div class="scripture reveal" data-i18n="sec4.scripture">
+          <blockquote>&ldquo;For whom He foreknew, He also predestined to be conformed to the image of His Son&hellip;&rdquo;</blockquote>
+          <cite>Romans 8:29</cite>
+        </div>
+
+        <p class="reveal" data-i18n="sec4.p1">God's purpose isn't merely <em>&ldquo;What will you accomplish?&rdquo;</em> It is also <strong>&ldquo;Who will you become?&rdquo;</strong> God wants us to become like Christ.</p>
+
+        <p class="reveal" data-i18n="sec4.p2">Therefore, purpose involves:</p>
+        <div class="pill-row reveal" data-i18n="sec4.pills">
+          <span class="pill">Character</span><span class="pill">Integrity</span><span class="pill">Love</span>
+          <span class="pill">Humility</span><span class="pill">Patience</span><span class="pill">Self-Control</span>
+          <span class="pill">Wisdom</span><span class="pill">Faithfulness</span><span class="pill">Compassion</span>
+        </div>
+
+        <p class="reveal" data-i18n="sec4.p3">You can achieve many things and still miss God's heart.</p>
+        <div class="key-statement reveal" data-i18n="sec4.key">God is interested not only in what He can accomplish through you, but in what He is producing within you.</div>
+      </div>
+    </section>
+
+    <!-- ============================================================ SECTION 5 ============================================================ -->
+    <section class="section reveal accent-teal" id="sec5">
+      <div class="section-inner">
+        <div class="section-tag reveal"><span class="num">05</span> <span data-i18n="sec5.tag">Purpose Requires Surrender</span></div>
+        <h2 class="reveal" data-i18n="sec5.h2">You chart the course.<br>God directs the trajectory.</h2>
+
+        <div class="scripture reveal" data-i18n="sec5.scripture1">
+          <blockquote>&ldquo;Commit your works to the Lord, and your thoughts will be established.&rdquo;</blockquote>
+          <cite>Proverbs 16:3</cite>
+        </div>
+        <div class="scripture reveal" data-i18n="sec5.scripture2">
+          <blockquote>&ldquo;A man's heart plans his way, but the Lord directs his steps.&rdquo;</blockquote>
+          <cite>Proverbs 16:9</cite>
+        </div>
+
+        <p class="reveal" data-i18n="sec5.p1">Planning is not wrong. Having ambition is not wrong. Having dreams is not wrong. The question is: <strong>who is directing them?</strong> We make plans. God directs our steps.</p>
+
+        <div class="two-col reveal">
+          <div class="mini-card" data-i18n="sec5.card1">
+            <h4>Practical Exercise</h4>
+            <p>Take your plans and sort them into three categories &mdash; <strong>My Plans</strong> (what I want to accomplish), <strong>God's Principles</strong> (what Scripture says I must never compromise), and <strong>God's Direction</strong> (where I believe God is leading me).</p>
+          </div>
+          <div class="mini-card" data-i18n="sec5.card2">
+            <h4>Then Pray</h4>
+            <p><em>&ldquo;Lord, if my plans are different from Yours, change my plans.&rdquo;</em></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ SECTION 6 ============================================================ -->
+    <section class="section reveal accent-purple" id="sec6">
+      <div class="section-inner">
+        <div class="section-tag reveal"><span class="num">06</span> <span data-i18n="sec6.tag">Purpose Is Discovered Through Relationship With God</span></div>
+        <h2 class="reveal" data-i18n="sec6.h2">You don't discover purpose from a distance.<br>You discover it in orbit around Him.</h2>
+
+        <div class="scripture reveal" data-i18n="sec6.scripture">
+          <blockquote>&ldquo;I am the vine, you are the branches. He who abides in Me, and I in him, bears much fruit; for without Me you can do nothing.&rdquo;</blockquote>
+          <cite>John 15:5</cite>
+        </div>
+
+        <p class="reveal" data-i18n="sec6.p1">Jesus doesn't say <em>&ldquo;Work harder and you will discover everything.&rdquo;</em> He says: <strong>Abide in Me.</strong> Purpose becomes clearer as our relationship with God becomes deeper.</p>
+
+        <div class="two-col reveal">
+          <div class="mini-card" data-i18n="sec6.card1">
+            <h4>Daily</h4>
+            <ul class="constellation"><li>Read Scripture</li><li>Pray</li><li>Worship</li><li>Reflect</li><li>Obey what God reveals</li></ul>
+          </div>
+          <div class="mini-card" data-i18n="sec6.card2">
+            <h4>Regularly</h4>
+            <ul class="constellation"><li>Fast</li><li>Fellowship with believers</li><li>Seek wise counsel</li><li>Serve</li><li>Examine your life</li></ul>
+          </div>
+        </div>
+
+        <p class="reveal" data-i18n="sec6.p2">The goal isn't merely to ask <em>&ldquo;God, tell me my purpose.&rdquo;</em> It's also <strong>&ldquo;God, help me know You.&rdquo;</strong> Because knowing God is more important than knowing the entire roadmap.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ VIDEO SLOT 2 ============================================================ -->
+    <div class="video-slot reveal" id="video2">
+      <div class="video-label"><span data-i18n="video2.label">Illustration &middot; Transmission 02</span><span class="rec"><span class="dotblink"></span> <span data-i18n="video.yourspace">Your Space</span></span></div>
+      <div class="video-frame">
+        <!-- Replace the src below with your own short illustration video on abiding / relationship with God. -->
+        <video controls preload="none" poster="data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='450'%3E%3Crect width='800' height='450' fill='%230a0e24'/%3E%3C/svg%3E">
+          <source src="" type="video/mp4">
+        </video>
+        <div class="placeholder-overlay">
+          <div class="play-icon"></div>
+          <div class="ph-title" data-i18n="video.comingsoon">Short Illustration Coming Soon</div>
+          <div class="ph-sub" data-i18n="video2.sub">Abiding in the Vine &mdash; drop your video file here</div>
+        </div>
+      </div>
+      <div class="video-caption" data-i18n="video2.caption">A short story or illustration on abiding in Christ as the source of a fruitful, purposeful life.</div>
+    </div>
+
+    <!-- ============================================================ SECTION 7 ============================================================ -->
+    <section class="section reveal accent-gold" id="sec7">
+      <div class="section-inner">
+        <div class="section-tag reveal"><span class="num">07</span> <span data-i18n="sec7.tag">Your Gifts Can Point Toward Your Assignment</span></div>
+        <h2 class="reveal" data-i18n="sec7.h2">Every star has a spectrum.<br>Yours reveals your assignment.</h2>
+
+        <div class="scripture reveal" data-i18n="sec7.scripture">
+          <blockquote>&ldquo;As each one has received a gift, minister it to one another, as good stewards of the manifold grace of God.&rdquo;</blockquote>
+          <cite>1 Peter 4:10</cite>
+        </div>
+
+        <p class="reveal" data-i18n="sec7.p1">God gives people different gifts, skills, experiences, personalities, passions, and opportunities. These can become clues about how you can serve. For example:</p>
+
+        <ul class="constellation reveal" data-i18n="sec7.list">
+          <li>Teaching ability &rarr; teaching</li>
+          <li>Leadership &rarr; organizing people</li>
+          <li>Creativity &rarr; design</li>
+          <li>Technology &rarr; solving problems</li>
+          <li>Compassion &rarr; helping people</li>
+          <li>Communication &rarr; encouraging others</li>
+        </ul>
+
+        <div class="key-statement reveal" data-i18n="sec7.key">A gift is not automatically your purpose. A gift is something you steward for God's purposes.</div>
+      </div>
+    </section>
+
+    <!-- ============================================================ SECTION 8 ============================================================ -->
+    <section class="section reveal accent-blue" id="sec8">
+      <div class="section-inner">
+        <div class="section-tag reveal"><span class="num">08</span> <span data-i18n="sec8.tag">Your Current Season Is Part of Preparation</span></div>
+        <h2 class="reveal" data-i18n="sec8.h2">Even a planet in shadow<br>is still on its orbit.</h2>
+
+        <div class="scripture reveal" data-i18n="sec8.scripture">
+          <blockquote>&ldquo;The Lord will perfect that which concerns me&hellip;&rdquo;</blockquote>
+          <cite>Psalm 138:8</cite>
+        </div>
+
+        <p class="reveal" data-i18n="sec8.p1">Sometimes we think: <em>&ldquo;I'll begin living purpose when I get the job&rdquo;</em> &hellip; or <em>&ldquo;I'll serve God when my finances improve&rdquo;</em> &hellip; or <em>&ldquo;I'll become disciplined when life becomes easier.&rdquo;</em></p>
+        <p class="reveal" data-i18n="sec8.p2">But <strong>purpose begins where you are now.</strong></p>
+
+        <div class="pill-row reveal">
+          <span class="pill" data-i18n="sec8.pill1">David was faithful with sheep before he became king</span>
+        </div>
+        <div class="pill-row reveal">
+          <span class="pill" data-i18n="sec8.pill2">Joseph developed through difficult seasons before leadership</span>
+        </div>
+        <div class="pill-row reveal">
+          <span class="pill" data-i18n="sec8.pill3">Daniel served God faithfully while living in Babylon</span>
+        </div>
+
+        <div class="quote-bubble reveal" data-i18n="sec8.quote">Practical question: <strong>&ldquo;What is God asking me to be faithful with today?&rdquo;</strong> Not someday. Today.</div>
+      </div>
+    </section>
+
+    <!-- ============================================================ SECTION 9 ============================================================ -->
+    <section class="section reveal accent-coral" id="sec9">
+      <div class="section-inner">
+        <div class="section-tag reveal"><span class="num">09</span> <span data-i18n="sec9.tag">Purpose Doesn't Mean Life Will Be Easy</span></div>
+        <h2 class="reveal" data-i18n="sec9.h2">Even the brightest stars<br>form under pressure.</h2>
+
+        <div class="scripture reveal" data-i18n="sec9.scripture">
+          <blockquote>&ldquo;And we know that all things work together for good to those who love God, to those who are the called according to His purpose.&rdquo;</blockquote>
+          <cite>Romans 8:28</cite>
+        </div>
+
+        <p class="reveal" data-i18n="sec9.p1">Notice: <strong>&ldquo;Called according to His purpose.&rdquo;</strong> Purpose doesn't eliminate&hellip;</p>
+        <div class="pill-row reveal" data-i18n="sec9.pills">
+          <span class="pill">Disappointment</span><span class="pill">Rejection</span><span class="pill">Delays</span>
+          <span class="pill">Financial Struggles</span><span class="pill">Failure</span><span class="pill">Confusion</span><span class="pill">Waiting</span>
+        </div>
+
+        <p class="reveal" data-i18n="sec9.p2">But God can use those experiences in the process. A difficult season doesn't automatically mean you've left God's purpose &mdash; sometimes the difficult season <strong>is</strong> part of your preparation.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ VIDEO SLOT 3 ============================================================ -->
+    <div class="video-slot reveal" id="video3">
+      <div class="video-label"><span data-i18n="video3.label">Illustration &middot; Transmission 03</span><span class="rec"><span class="dotblink"></span> <span data-i18n="video.yourspace">Your Space</span></span></div>
+      <div class="video-frame">
+        <!-- Replace the src below with your own short illustration/testimony video on purpose through hardship. -->
+        <video controls preload="none" poster="data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='450'%3E%3Crect width='800' height='450' fill='%230a0e24'/%3E%3C/svg%3E">
+          <source src="" type="video/mp4">
+        </video>
+        <div class="placeholder-overlay">
+          <div class="play-icon"></div>
+          <div class="ph-title" data-i18n="video.comingsoon">Short Illustration Coming Soon</div>
+          <div class="ph-sub" data-i18n="video3.sub">Formed Under Pressure &mdash; drop your video file here</div>
+        </div>
+      </div>
+      <div class="video-caption" data-i18n="video3.caption">A short testimony or illustration on how difficult seasons can be part of God's preparation.</div>
+    </div>
+
+    <!-- ============================================================ SECTION 10 ============================================================ -->
+    <section class="section reveal accent-teal" id="sec10">
+      <div class="section-inner">
+        <div class="section-tag reveal"><span class="num">10</span> <span data-i18n="sec10.tag">Purpose Should Produce Kingdom Impact</span></div>
+        <h2 class="reveal" data-i18n="sec10.h2">You were not made to shine alone.<br>You were made to light the way.</h2>
+
+        <div class="scripture reveal" data-i18n="sec10.scripture">
+          <blockquote>&ldquo;You are the light of the world&hellip;&rdquo;</blockquote>
+          <cite>Matthew 5:14&ndash;16</cite>
+        </div>
+
+        <p class="reveal" data-i18n="sec10.p1">Our lives should point people toward God. Therefore ask:</p>
+        <ul class="constellation reveal" data-i18n="sec10.list">
+          <li>If I become successful, who benefits?</li>
+          <li>If I become wealthy, who benefits?</li>
+          <li>If I become influential, who benefits?</li>
+          <li>If God gives me opportunities, what will I do with them?</li>
+        </ul>
+
+        <div class="key-statement reveal" data-i18n="sec10.key">Biblical purpose isn't simply &ldquo;God bless me.&rdquo; It's &ldquo;God bless me so that my life can become a blessing.&rdquo;</div>
+      </div>
+    </section>
+
+    <!-- ============================================================ FIVE QUESTIONS ============================================================ -->
+    <section class="section reveal accent-purple" id="questions">
+      <div class="section-inner">
+        <div class="section-tag reveal"><span class="num">11</span> <span data-i18n="questions.tag">Five Questions for Discovering Purpose</span></div>
+        <h2 class="reveal" data-i18n="questions.h2">Five signals from mission control.<br><span style="color:var(--text-faint); font-size:.6em; font-family:var(--font-body); font-weight:400;">Tap each card to reveal.</span></h2>
+
+        <div class="question-grid reveal">
+          <div class="flip-card" tabindex="0">
+            <div class="flip-inner">
+              <div class="flip-front"><span class="q-num">01</span><h4 data-i18n="q1.q">What has God placed inside me?</h4><span class="tap-hint" data-i18n="questions.hint2">Tap to explore &rarr;</span></div>
+              <div class="flip-back"><p data-i18n="q1.a">What gifts, abilities, passions and burdens do I have?</p></div>
+            </div>
+          </div>
+          <div class="flip-card" tabindex="0">
+            <div class="flip-inner">
+              <div class="flip-front"><span class="q-num">02</span><h4 data-i18n="q2.q">What has God already placed in my hands?</h4><span class="tap-hint" data-i18n="questions.hint2">Tap to explore &rarr;</span></div>
+              <div class="flip-back"><p data-i18n="q2.a">What opportunities, relationships, resources and responsibilities do I currently have?</p></div>
+            </div>
+          </div>
+          <div class="flip-card" tabindex="0">
+            <div class="flip-inner">
+              <div class="flip-front"><span class="q-num">03</span><h4 data-i18n="q3.q">What problems am I equipped to solve?</h4><span class="tap-hint" data-i18n="questions.hint2">Tap to explore &rarr;</span></div>
+              <div class="flip-back"><p data-i18n="q3.a">Purpose often intersects with service.</p></div>
+            </div>
+          </div>
+          <div class="flip-card" tabindex="0">
+            <div class="flip-inner">
+              <div class="flip-front"><span class="q-num">04</span><h4 data-i18n="q4.q">Where can I glorify God?</h4><span class="tap-hint" data-i18n="questions.hint2">Tap to explore &rarr;</span></div>
+              <div class="flip-back"><p data-i18n="q4.a">Your purpose should ultimately point people toward God.</p></div>
+            </div>
+          </div>
+          <div class="flip-card" tabindex="0" style="grid-column:1/-1;">
+            <div class="flip-inner">
+              <div class="flip-front"><span class="q-num">05</span><h4 data-i18n="q5.q">Am I willing to surrender my plans?</h4><span class="tap-hint" data-i18n="questions.hint2">Tap to explore &rarr;</span></div>
+              <div class="flip-back"><p data-i18n="q5.a">This may be the most important question &mdash; because discovering God's purpose requires the willingness to say: <em>&ldquo;Not my will, but Yours be done.&rdquo;</em></p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ FRAMEWORK ============================================================ -->
+    <section class="section reveal accent-blue" id="framework">
+      <div class="section-inner">
+        <div class="section-tag reveal"><span class="num">12</span> <span data-i18n="framework.tag">A Simple Purpose Framework</span></div>
+        <h2 class="reveal" data-i18n="framework.h2">The orbit of a purposeful life.</h2>
+        <div class="framework reveal">
+          <div class="fw-step"><span class="fw-num" data-i18n="framework.stage1">STAGE 01</span><span data-i18n="framework.s1">KNOW GOD</span></div>
+          <div class="fw-connector"></div>
+          <div class="fw-step"><span class="fw-num" data-i18n="framework.stage2">STAGE 02</span><span data-i18n="framework.s2">BECOME LIKE CHRIST</span></div>
+          <div class="fw-connector"></div>
+          <div class="fw-step"><span class="fw-num" data-i18n="framework.stage3">STAGE 03</span><span data-i18n="framework.s3">DISCOVER YOUR GIFTS</span></div>
+          <div class="fw-connector"></div>
+          <div class="fw-step"><span class="fw-num" data-i18n="framework.stage4">STAGE 04</span><span data-i18n="framework.s4">DEVELOP YOUR GIFTS</span></div>
+          <div class="fw-connector"></div>
+          <div class="fw-step"><span class="fw-num" data-i18n="framework.stage5">STAGE 05</span><span data-i18n="framework.s5">SERVE PEOPLE</span></div>
+          <div class="fw-connector"></div>
+          <div class="fw-step"><span class="fw-num" data-i18n="framework.stage6">STAGE 06</span><span data-i18n="framework.s6">GLORIFY GOD</span></div>
+          <div class="fw-connector"></div>
+          <div class="fw-step"><span class="fw-num" data-i18n="framework.stage7">STAGE 07</span><span data-i18n="framework.s7">IMPACT THE WORLD</span></div>
+        </div>
+        <p class="reveal" style="text-align:center;" data-i18n="framework.p">That's a simple way of understanding biblical purpose.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ LAUNCH SEQUENCE / PRACTICAL STEPS ============================================================ -->
+    <section class="section reveal accent-gold" id="steps">
+      <div class="section-inner">
+        <div class="section-tag reveal"><span class="num">13</span> <span data-i18n="steps.tag">Practical Steps &mdash; What Do I Do From Tomorrow?</span></div>
+        <h2 class="reveal" data-i18n="steps.h2">Launch Sequence</h2>
+
+        <div class="launch-seq reveal">
+          <div class="launch-item" data-i18n="step1">
+            <h4><span>01</span>Seek God</h4>
+            <p>Start your day with God before everything else.</p>
+            <span class="verse-tag">Matthew 6:33</span>
+          </div>
+          <div class="launch-item" data-i18n="step2">
+            <h4><span>02</span>Study Scripture</h4>
+            <p>Learn God's character and principles.</p>
+          </div>
+          <div class="launch-item" data-i18n="step3">
+            <h4><span>03</span>Develop Yourself</h4>
+            <p>Learn skills and become excellent.</p>
+            <span class="verse-tag">Proverbs 22:29</span>
+          </div>
+          <div class="launch-item" data-i18n="step4">
+            <h4><span>04</span>Serve</h4>
+            <p>Don't wait for a big platform. Start where you are.</p>
+          </div>
+          <div class="launch-item" data-i18n="step5">
+            <h4><span>05</span>Seek Counsel</h4>
+            <p>Learn from mature Christians and people who have walked the road before you.</p>
+            <span class="verse-tag">Proverbs 11:14</span>
+          </div>
+          <div class="launch-item" data-i18n="step6">
+            <h4><span>06</span>Write Your Vision</h4>
+            <p>Write down what you believe God is placing on your heart.</p>
+          </div>
+          <div class="launch-item" data-i18n="step7">
+            <h4><span>07</span>Submit It to God</h4>
+            <p><em>&ldquo;Lord, establish what is from You and remove what isn't.&rdquo;</em></p>
+            <span class="verse-tag">Proverbs 16:3</span>
+          </div>
+          <div class="launch-item" data-i18n="step8">
+            <h4><span>08</span>Be Faithful</h4>
+            <p>Don't despise small beginnings.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ VIDEO SLOT 4 ============================================================ -->
+    <div class="video-slot reveal" id="video4">
+      <div class="video-label"><span data-i18n="video4.label">Illustration &middot; Transmission 04</span><span class="rec"><span class="dotblink"></span> <span data-i18n="video.yourspace">Your Space</span></span></div>
+      <div class="video-frame">
+        <!-- Replace the src below with a closing short illustration or testimony video before the central message. -->
+        <video controls preload="none" poster="data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='450'%3E%3Crect width='800' height='450' fill='%230a0e24'/%3E%3C/svg%3E">
+          <source src="" type="video/mp4">
+        </video>
+        <div class="placeholder-overlay">
+          <div class="play-icon"></div>
+          <div class="ph-title" data-i18n="video.comingsoon">Short Illustration Coming Soon</div>
+          <div class="ph-sub" data-i18n="video4.sub">Small Beginnings &mdash; drop your video file here</div>
+        </div>
+      </div>
+      <div class="video-caption" data-i18n="video4.caption">A closing short illustration or testimony to carry into the central message.</div>
+    </div>
+
+    <!-- ============================================================ CENTRAL MESSAGE ============================================================ -->
+    <section class="central-message reveal">
+      <div class="cm-tag reveal"><svg class="tag-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 14.2 9.3 21 12 14.2 14.7 12 21.5 9.8 14.7 3 12 9.8 9.3Z"/></svg> <span data-i18n="central.tag">The Central Message</span></div>
+      <p class="cm-line reveal" data-i18n="central.line1">I was created by God, for God, and for good works.</p>
+      <p class="cm-line reveal" data-i18n="central.line2">My purpose is not merely what I want to accomplish; it is what God wants to accomplish through a life surrendered to Him.</p>
+      <p class="cm-line reveal" data-i18n="central.line3">Therefore, my responsibility is to know God, become like Christ, develop what He has given me, serve others, and faithfully walk wherever He leads.</p>
+    </section>
+
+    <!-- ============================================================ PRAYER ============================================================ -->
+    <section class="prayer-section reveal" id="prayer">
+      <div class="prayer-card">
+        <h2><svg class="tag-icon-lg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 3 9 5.2M12 3l3 2.2"/><rect x="7" y="8" width="10" height="7" rx="2"/><path d="M9 15v2a3 3 0 0 0 6 0v-2M5 11.5h2M17 11.5h2M12 19v2"/></svg> <span data-i18n="prayer.h2">A Closing Transmission to Heaven</span></h2>
+        <p data-i18n="prayer.p1"><em>&ldquo;Father,</em> thank You because You created us intentionally and You have prepared good works for us. According to Ephesians 2:10, help us walk in the works You have prepared for us.</p>
+        <p data-i18n="prayer.p2">Teach us to seek first Your Kingdom according to Matthew 6:33. Remove selfish ambition, confusion and the desire to build lives that exclude You.</p>
+        <p data-i18n="prayer.p3">According to Proverbs 16:3, we commit our plans to You. Establish what is from You and remove what is not. According to Proverbs 16:9, direct our steps.</p>
+        <p data-i18n="prayer.p4">Help us abide in Christ, because according to John 15:5, without Him we can do nothing.</p>
+        <p data-i18n="prayer.p5">Develop our character. Renew our minds. Give us wisdom to recognize our gifts, courage to develop them and humility to use them in service of others.</p>
+        <p data-i18n="prayer.p6">According to Psalm 138:8, fulfill Your purpose for each person here. Let our careers, businesses, education, relationships, churches and daily lives bring glory to Your name.</p>
+        <p data-i18n="prayer.p7">And when we enter difficult seasons, remind us according to Romans 8:28 that You are able to work all things together for good according to Your purpose.</p>
+        <p data-i18n="prayer.p8">May our lives not simply be successful in the eyes of people, but faithful in Your eyes. Let Christ be seen through us. <em>In Jesus' name, Amen.&rdquo;</em></p>
+      </div>
+    </section>
+
+    <!-- ============================================================ FINAL STATEMENT ============================================================ -->
+    <section class="final-statement reveal">
+      <span class="fs-mark">&ldquo;</span>
+      <blockquote data-i18n="final.quote">Don't spend your whole life asking, <em>&ldquo;What is my purpose?&rdquo;</em> Start by asking, <em>&ldquo;Am I walking with God today?&rdquo;</em> Because when you walk with the One who created you, He is able to lead you into what He created you to do.</blockquote>
+    </section>
+
+    <!-- ============================================================ ABOUT THE CREATOR ============================================================ -->
+    <section class="section reveal accent-pink" id="about">
+      <div class="section-inner">
+        <div class="section-tag reveal"><span class="num">✦</span> <span data-i18n="about.tag">About the Creator</span></div>
+        <h2 class="reveal" data-i18n="about.h2">About Me</h2>
+        <div class="about-card reveal">
+          <div class="about-photo-wrap">
+            <img class="about-photo" src="data:image/jpeg;base64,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" alt="Tafadzwa Daniel Kamanga">
+          </div>
+          <div class="about-text">
+            <p data-i18n="about.p1">I'm Tafadzwa Daniel Kamanga &mdash; a drummer, web developer, graphic designer, technology enthusiast, comic book and Bible nerd, and entrepreneur who believes technology and creativity can solve real problems and serve a purpose bigger than ourselves.</p>
+            <p data-i18n="about.p2">Originally from Bulawayo, Zimbabwe and now based in Poland, my journey has been built on continuous learning, creativity, and a desire to create meaningful digital experiences &mdash; from web development and WordPress to branding, design, and digital marketing for businesses and organizations.</p>
+            <p data-i18n="about.p3">I hold a Master's degree in Management with a specialization in IT in Business, researching digital marketing and customer relationship management in international e-business, comparing SMEs in Poland and Zimbabwe.</p>
+            <p data-i18n="about.p4">Beyond the screen, I'm passionate about business, gaming, comics, music, and personal growth &mdash; and my faith in God shapes how I see all of it. This site is one small expression of that: using code and design to carry a message of purpose.</p>
+            <p class="about-tagline" data-i18n="about.tagline">Building. Learning. Creating. Growing.</p>
+            <div class="about-links">
+              <a class="about-link" href="https://taffydevs11.github.io/taffydevs/" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+                <span data-i18n="about.portfolio">Portfolio</span>
+              </a>
+              <a class="about-link" href="https://www.linkedin.com/in/tafadzwa-kamanga-3255a5321" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6.94 5a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM3.2 8.75h3.5V21H3.2V8.75Zm6.2 0h3.35v1.68h.05c.47-.88 1.6-1.8 3.3-1.8 3.53 0 4.18 2.32 4.18 5.35V21h-3.5v-6.34c0-1.5-.03-3.44-2.1-3.44-2.1 0-2.42 1.64-2.42 3.33V21H9.4V8.75Z"/></svg>
+                <span>LinkedIn</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="brand"><span class="dot"></span><span data-i18n="brand.title">Discovering God's Purpose</span></div>
+    <p data-i18n="footer.sub">A Bible Teaching Breakdown &middot; Lesson One</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= THEME TOGGLE ================= */
+  var themeToggle = document.getElementById('themeToggle');
+  themeToggle.addEventListener('click', function(){
+    document.body.classList.toggle('theme-light');
+  });
+
+  /* ================= STARFIELD ================= */
+  var canvas = document.getElementById('starCanvas');
+  var ctx = canvas.getContext('2d');
+  var stars = [];
+  var W, H;
+  var mouseX = 0, mouseY = 0;
+  var PALETTE_DARK = {0:'255,255,255', 1:'167,139,250', 2:'56,189,248'};
+  var PALETTE_LIGHT = {0:'70,74,130', 1:'124,58,237', 2:'8,120,150'};
+
+  function resize(){
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function initStars(){
+    stars = [];
+    var count = Math.min(220, Math.floor((window.innerWidth * window.innerHeight) / 6500));
+    for(var i=0;i<count;i++){
+      var r = Math.random();
+      var kind = r < 0.12 ? 1 : (r < 0.32 ? 2 : 0);
+      stars.push({
+        x: Math.random()*W,
+        y: Math.random()*H,
+        r: Math.random()*1.4 + 0.3,
+        baseAlpha: Math.random()*0.6 + 0.25,
+        tw: Math.random()*Math.PI*2,
+        twSpeed: Math.random()*0.02 + 0.005,
+        parallax: Math.random()*0.4 + 0.05,
+        kind: kind
+      });
+    }
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    var palette = document.body.classList.contains('theme-light') ? PALETTE_LIGHT : PALETTE_DARK;
+    for(var i=0;i<stars.length;i++){
+      var s = stars[i];
+      s.tw += s.twSpeed;
+      var alpha = s.baseAlpha + Math.sin(s.tw)*0.25;
+      var ox = (mouseX - W/2) * s.parallax * 0.02;
+      var oy = (mouseY - H/2) * s.parallax * 0.02;
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba('+palette[s.kind]+','+Math.max(0,alpha)+')';
+      ctx.arc(s.x+ox, s.y+oy, s.r, 0, Math.PI*2);
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', function(){ resize(); initStars(); });
+  window.addEventListener('mousemove', function(e){ mouseX = e.clientX; mouseY = e.clientY; }, {passive:true});
+  resize(); initStars(); draw();
+
+  /* ================= LOADER SEQUENCE ================= */
+  var loader = document.getElementById('loader');
+  var fill = document.getElementById('loaderFill');
+  var pct = document.getElementById('loaderPct');
+  var status = document.getElementById('loaderStatus');
+  var messages = ['Charting the galaxy…','Aligning the stars…','Calibrating purpose…','Entering orbit…','Almost there…'];
+  var progress = 0;
+  var msgIndex = 0;
+
+  var loadTimer = setInterval(function(){
+    progress += Math.random()*13 + 6;
+    if(progress >= 100){
+      progress = 100;
+      clearInterval(loadTimer);
+      status.textContent = 'Welcome.';
+      setTimeout(finishLoad, 500);
+    } else {
+      msgIndex = Math.min(messages.length-1, Math.floor(progress/22));
+      status.textContent = messages[msgIndex];
+    }
+    fill.style.width = progress + '%';
+    pct.textContent = Math.floor(progress) + '%';
+  }, 260);
+
+  function finishLoad(){
+    loader.classList.add('hidden');
+    document.body.classList.remove('loading');
+    setTimeout(function(){ loader.style.display = 'none'; }, 1200);
+  }
+
+  // Safety net: never trap the user on the loader
+  setTimeout(function(){ if(document.body.classList.contains('loading')){ clearInterval(loadTimer); fill.style.width='100%'; pct.textContent='100%'; finishLoad(); } }, 4500);
+
+  /* ================= SCROLL REVEAL ================= */
+  var revealEls = document.querySelectorAll('.reveal');
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, {threshold:0.12, rootMargin:'0px 0px -60px 0px'});
+  revealEls.forEach(function(el){ io.observe(el); });
+
+  /* ================= SCROLLSPY + PROGRESS ================= */
+  var navBtns = document.querySelectorAll('.orbit-nav button');
+  var navProgress = document.getElementById('navProgress');
+  var targets = Array.prototype.map.call(navBtns, function(b){ return document.getElementById(b.dataset.target); }).filter(Boolean);
+
+  navBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var t = document.getElementById(btn.dataset.target);
+      if(t) t.scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  });
+
+  function onScroll(){
+    var doc = document.documentElement;
+    var scrollTop = doc.scrollTop || document.body.scrollTop;
+    var scrollH = doc.scrollHeight - doc.clientHeight;
+    var pctScroll = scrollH > 0 ? (scrollTop/scrollH)*100 : 0;
+    navProgress.style.width = pctScroll + '%';
+
+    var currentId = targets.length ? targets[0].id : null;
+    for(var i=0;i<targets.length;i++){
+      var rect = targets[i].getBoundingClientRect();
+      if(rect.top <= window.innerHeight*0.4){ currentId = targets[i].id; }
+    }
+    navBtns.forEach(function(btn){
+      btn.classList.toggle('active', btn.dataset.target === currentId);
+    });
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  /* ================= FLIP CARDS ================= */
+  document.querySelectorAll('.flip-card').forEach(function(card){
+    function toggle(){ card.classList.toggle('flipped'); }
+    card.addEventListener('click', toggle);
+    card.addEventListener('keypress', function(e){ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); toggle(); } });
+  });
+
+  /* ================= LANGUAGE TOGGLE (EN / PL) ================= */
+  var TITLE_EN = "Discovering God's Purpose — A Journey Through the Stars";
+  var TITLE_PL = "Odkrywanie Bożego Celu — Podróż przez gwiazdy";
+  var DESC_EN = "Discovering God's Purpose — an interactive Sunday teaching. Why are you here? Journey through the galaxy of God's design for your life.";
+  var DESC_PL = "Odkrywanie Bożego Celu — interaktywne nauczanie niedzielne. Dlaczego tu jesteś? Podróż przez galaktykę Bożego planu dla twojego życia.";
+
+  var I18N = { en: {}, pl: {
+    "brand.title": "Odkrywanie Bożego Celu",
+    "nav.map": "Mapa celu ↓",
+
+    "hero.eyebrow": "Nauczanie niedzielne · Lekcja pierwsza",
+    "hero.h1": "Odkrywanie<br>Bożego Celu",
+    "hero.sub": "Gdzieś pośród stu miliardów galaktyk, na małej błękitnej planecie, krążącej wokół zwyczajnej gwiazdy &mdash; zostałeś stworzony celowo, dla celu.",
+    "hero.question": "„Dlaczego tu jesteś?”",
+    "hero.meta1": "Nauczanie 25&ndash;30 minut",
+    "hero.meta2": "Efezjan 2:10",
+    "hero.meta3": "Interaktywne studium",
+    "hero.scrollcue": "Rozpocznij podróż",
+
+    "sec1.tag": "Wprowadzenie &mdash; Czym jest cel?",
+    "sec1.h2": "Każda gwiazda została umieszczona celowo.<br>Ty również.",
+    "sec1.lede": "Cel to zamierzony przez Boga powód i zadanie dla życia człowieka &mdash; dobre uczynki, które przygotował, abyśmy w nich chodzili, ostatecznie ku Jego chwale.",
+    "sec1.scripture": "<blockquote>„Jesteśmy bowiem Jego dziełem, stworzeni w Chrystusie Jezusie do dobrych uczynków, które Bóg wcześniej przygotował, abyśmy w nich chodzili.”</blockquote><cite>Efezjan 2:10</cite>",
+    "sec1.p1": "Cel zaczyna się od prostej prawdy: <strong>zostałeś stworzony celowo.</strong> Nie żyjesz po to jedynie, aby&hellip;",
+    "sec1.list": "<li>Zdobyć pracę</li><li>Zarabiać pieniądze</li><li>Wziąć ślub</li><li>Mieć dzieci</li><li>Kupić dom</li><li>Przejść na emeryturę</li><li>Umrzeć</li>",
+    "sec1.p2": "Te rzeczy mogą być częścią twojego życia, ale niekoniecznie są ostatecznym powodem twojego istnienia. Biblia mówi, że jesteśmy dziełem Boga, stworzonymi do dobrych uczynków, które On wcześniej przygotował.",
+    "sec1.quote": "Pytanie do grupy: <strong>„Jeśli Bóg stworzył mnie celowo, to po co mnie stworzył?”</strong><br>Właśnie tam zaczyna się podróż odkrywania celu.",
+
+    "sec2.tag": "Cel zaczyna się od Boga, nie od nas",
+    "sec2.h2": "Przestań prosić Boga, by błogosławił twoją orbitę.<br>Zapytaj, jaką orbitę On zaprojektował.",
+    "sec2.scripture1": "<blockquote>„Ale szukajcie najpierw Królestwa Bożego i jego sprawiedliwości, a to wszystko będzie wam dodane.”</blockquote><cite>Mateusza 6:33</cite>",
+    "sec2.p1": "Jednym z największych błędów, jakie możemy popełnić, jest pytanie: <em>„Boże, jaki jest TWÓJ cel dla MOICH planów?”</em>",
+    "sec2.p2": "Zamiast tego powinniśmy pytać: <strong>„Boże, jakie są TWOJE plany i jak chcesz, abym w nich uczestniczył?”</strong>",
+    "sec2.scripture2": "<blockquote>„Z Chrystusem jestem ukrzyżowany; żyję więc już nie ja, ale żyje we mnie Chrystus. A to życie, które teraz wiodę w ciele, wiodę w wierze w Syna Bożego, który mnie umiłował i wydał samego siebie za mnie.”</blockquote><cite>Galacjan 2:20</cite>",
+    "sec2.p3": "Cel nie polega przede wszystkim na tym, by Bóg pobłogosławił nasze plany. <strong>Chodzi o poddanie naszych planów Bogu.</strong>",
+    "sec2.card": "<h4>Praktyczne zastosowanie</h4><p>Zanim podejmiesz ważne decyzje dotyczące kariery, relacji, biznesu, edukacji, finansów czy służby &mdash; zapytaj: <em>„Czy to pomaga mi szukać Królestwa Bożego?”</em></p>",
+
+    "sec3.tag": "Boży cel jest większy niż twoja kariera",
+    "sec3.h2": "Twoje stanowisko pracy to statek kosmiczny.<br>To nie jest cel podróży.",
+    "sec3.p1": "Ktoś mógłby powiedzieć: <em>„Moim celem jest bycie programistą”</em>. To prawdopodobnie zbyt wąskie ujęcie. Programowanie jest <strong>pojazdem</strong>, przez który cel może się wyrażać.",
+    "sec3.p2": "Twój cel może wyrażać się poprzez:",
+    "sec3.pills": "<span class=\"pill\">Twój zawód</span><span class=\"pill\">Biznes</span><span class=\"pill\">Kościół</span><span class=\"pill\">Rodzinę</span><span class=\"pill\">Przyjaźnie</span><span class=\"pill\">Kreatywność</span><span class=\"pill\">Przywództwo</span><span class=\"pill\">Służbę</span><span class=\"pill\">Społeczność</span>",
+    "sec3.scripture": "<blockquote>„I wszystko, cokolwiek czynicie, z serca czyńcie, jako dla Pana, a nie dla ludzi.”</blockquote><cite>Kolosan 3:23</cite>",
+    "sec3.p3": "Biblia nie mówi <em>„cokolwiek czynicie w służbie”</em> &mdash; mówi <strong>„cokolwiek czynicie”</strong>. Twoje miejsce pracy może stać się miejscem, w którym uwielbiasz Boga. Twój biznes może stać się miejscem, w którym okazujesz uczciwość. Twoje umiejętności mogą stać się narzędziami służby ludziom.",
+
+    "video.yourspace": "Twoja przestrzeń",
+    "video.comingsoon": "Krótka ilustracja wkrótce",
+    "video1.label": "Ilustracja &middot; Transmisja 01",
+    "video1.sub": "Pojazd kontra cel podróży &mdash; wstaw tutaj swój plik wideo",
+    "video1.caption": "Krótka historia lub ilustracja o tym, jak nasz zawód jest pojazdem dla celu &mdash; a nie samym celem.",
+
+    "sec4.tag": "Cel jest związany z tym, kim się stajesz",
+    "sec4.h2": "Cel to nie tylko misja.<br>To przemiana.",
+    "sec4.scripture": "<blockquote>„Tych bowiem, których przedtem poznał, przeznaczył także, aby stali się podobni do obrazu Jego Syna&hellip;”</blockquote><cite>Rzymian 8:29</cite>",
+    "sec4.p1": "Boży cel to nie tylko pytanie <em>„Co osiągniesz?”</em>. To także <strong>„Kim się staniesz?”</strong>. Bóg chce, abyśmy stawali się podobni do Chrystusa.",
+    "sec4.p2": "Dlatego cel obejmuje:",
+    "sec4.pills": "<span class=\"pill\">Charakter</span><span class=\"pill\">Uczciwość</span><span class=\"pill\">Miłość</span><span class=\"pill\">Pokorę</span><span class=\"pill\">Cierpliwość</span><span class=\"pill\">Samokontrolę</span><span class=\"pill\">Mądrość</span><span class=\"pill\">Wierność</span><span class=\"pill\">Współczucie</span>",
+    "sec4.p3": "Możesz osiągnąć wiele rzeczy, a mimo to minąć się z sercem Boga.",
+    "sec4.key": "Boga interesuje nie tylko to, co może dokonać przez ciebie, ale to, co kształtuje w tobie.",
+
+    "sec5.tag": "Cel wymaga poddania",
+    "sec5.h2": "Ty wyznaczasz kurs.<br>Bóg kieruje trajektorią.",
+    "sec5.scripture1": "<blockquote>„Powierz Panu swoje dzieła, a twoje zamysły się utwierdzą.”</blockquote><cite>Przysłów 16:3</cite>",
+    "sec5.scripture2": "<blockquote>„Serce człowieka planuje swoją drogę, ale Pan kieruje jego krokami.”</blockquote><cite>Przysłów 16:9</cite>",
+    "sec5.p1": "Planowanie nie jest złe. Ambicja nie jest zła. Marzenia nie są złe. Pytanie brzmi: <strong>kto nimi kieruje?</strong> My tworzymy plany. Bóg kieruje naszymi krokami.",
+    "sec5.card1": "<h4>Praktyczne ćwiczenie</h4><p>Podziel swoje plany na trzy kategorie &mdash; <strong>Moje plany</strong> (co chcę osiągnąć), <strong>Boże zasady</strong> (czego według Pisma nigdy nie mogę naruszyć) oraz <strong>Boże kierowanie</strong> (dokąd wierzę, że Bóg mnie prowadzi).</p>",
+    "sec5.card2": "<h4>Następnie się módl</h4><p><em>„Panie, jeśli moje plany różnią się od Twoich, zmień moje plany.”</em></p>",
+
+    "sec6.tag": "Cel odkrywamy poprzez relację z Bogiem",
+    "sec6.h2": "Celu nie odkrywasz z dystansu.<br>Odkrywasz go, krążąc wokół Niego.",
+    "sec6.scripture": "<blockquote>„Ja jestem winoroślą, wy jesteście latoroślami. Kto trwa we mnie, a Ja w nim, ten wydaje obfity owoc; beze mnie bowiem nic uczynić nie możecie.”</blockquote><cite>Jana 15:5</cite>",
+    "sec6.p1": "Jezus nie mówi: <em>„Pracuj ciężej, a wszystko odkryjesz”</em>. Mówi: <strong>Trwaj we mnie.</strong> Cel staje się jaśniejszy w miarę jak nasza relacja z Bogiem się pogłębia.",
+    "sec6.card1": "<h4>Codziennie</h4><ul class=\"constellation\"><li>Czytaj Pismo</li><li>Módl się</li><li>Uwielbiaj</li><li>Rozważaj</li><li>Bądź posłuszny temu, co Bóg objawia</li></ul>",
+    "sec6.card2": "<h4>Regularnie</h4><ul class=\"constellation\"><li>Pość</li><li>Miej społeczność z wierzącymi</li><li>Szukaj mądrej rady</li><li>Służ</li><li>Badaj swoje życie</li></ul>",
+    "sec6.p2": "Celem nie jest jedynie pytanie: <em>„Boże, powiedz mi, jaki jest mój cel”</em>. To również: <strong>„Boże, pomóż mi Cię poznać”</strong>. Bo poznanie Boga jest ważniejsze niż znajomość całej mapy drogi.",
+
+    "video2.label": "Ilustracja &middot; Transmisja 02",
+    "video2.sub": "Trwanie w winorośli &mdash; wstaw tutaj swój plik wideo",
+    "video2.caption": "Krótka historia lub ilustracja o trwaniu w Chrystusie jako źródle owocnego, pełnego celu życia.",
+
+    "sec7.tag": "Twoje dary mogą wskazywać twoje powołanie",
+    "sec7.h2": "Każda gwiazda ma swoje widmo.<br>Twoje ujawnia twoje powołanie.",
+    "sec7.scripture": "<blockquote>„Jako dobrzy szafarze różnorakiej łaski Bożej, służcie sobie nawzajem tym darem, jaki każdy otrzymał.”</blockquote><cite>1 Piotra 4:10</cite>",
+    "sec7.p1": "Bóg daje ludziom różne dary, umiejętności, doświadczenia, osobowości, pasje i możliwości. Mogą one stać się wskazówkami, jak możesz służyć. Na przykład:",
+    "sec7.list": "<li>Zdolności nauczania &rarr; nauczanie</li><li>Przywództwo &rarr; organizowanie ludzi</li><li>Kreatywność &rarr; projektowanie</li><li>Technologia &rarr; rozwiązywanie problemów</li><li>Współczucie &rarr; pomaganie ludziom</li><li>Komunikacja &rarr; zachęcanie innych</li>",
+    "sec7.key": "Dar nie jest automatycznie twoim celem. Dar to coś, czym zarządzasz dla Bożych celów.",
+
+    "sec8.tag": "Twój obecny sezon jest częścią przygotowania",
+    "sec8.h2": "Nawet planeta w cieniu<br>wciąż pozostaje na swojej orbicie.",
+    "sec8.scripture": "<blockquote>„Pan dokona tego, co mnie dotyczy&hellip;”</blockquote><cite>Psalm 138:8</cite>",
+    "sec8.p1": "Czasami myślimy: <em>„Zacznę żyć celowo, gdy dostanę tę pracę”</em>&hellip; albo <em>„Zacznę służyć Bogu, gdy poprawi się moja sytuacja finansowa”</em>&hellip; albo <em>„Stanę się zdyscyplinowany, gdy życie stanie się łatwiejsze.”</em>",
+    "sec8.p2": "Ale <strong>cel zaczyna się tam, gdzie teraz jesteś.</strong>",
+    "sec8.pill1": "Dawid był wierny przy owcach, zanim został królem",
+    "sec8.pill2": "Józef dojrzewał w trudnych sezonach, zanim objął przywództwo",
+    "sec8.pill3": "Daniel wiernie służył Bogu, mieszkając w Babilonie",
+    "sec8.quote": "Praktyczne pytanie: <strong>„W czym Bóg prosi mnie dziś o wierność?”</strong> Nie kiedyś. Dziś.",
+
+    "sec9.tag": "Cel nie oznacza, że życie będzie łatwe",
+    "sec9.h2": "Nawet najjaśniejsze gwiazdy<br>powstają pod ciśnieniem.",
+    "sec9.scripture": "<blockquote>„A wiemy, że Bóg współdziała we wszystkim ku dobremu z tymi, którzy Go miłują, to jest z tymi, którzy zostali powołani według Jego postanowienia.”</blockquote><cite>Rzymian 8:28</cite>",
+    "sec9.p1": "Zwróć uwagę: <strong>„Powołani według Jego postanowienia”</strong>. Cel nie eliminuje&hellip;",
+    "sec9.pills": "<span class=\"pill\">Rozczarowania</span><span class=\"pill\">Odrzucenia</span><span class=\"pill\">Opóźnień</span><span class=\"pill\">Trudności finansowych</span><span class=\"pill\">Porażki</span><span class=\"pill\">Zagubienia</span><span class=\"pill\">Oczekiwania</span>",
+    "sec9.p2": "Ale Bóg może wykorzystać te doświadczenia w tym procesie. Trudny sezon nie oznacza automatycznie, że opuściłeś Boży cel &mdash; czasem trudny sezon <strong>jest</strong> częścią twojego przygotowania.",
+
+    "video3.label": "Ilustracja &middot; Transmisja 03",
+    "video3.sub": "Ukształtowani pod ciśnieniem &mdash; wstaw tutaj swój plik wideo",
+    "video3.caption": "Krótkie świadectwo lub ilustracja o tym, jak trudne sezony mogą być częścią Bożego przygotowania.",
+
+    "sec10.tag": "Cel powinien przynosić wpływ Królestwa",
+    "sec10.h2": "Nie zostałeś stworzony, by świecić samotnie.<br>Zostałeś stworzony, by oświetlać drogę.",
+    "sec10.scripture": "<blockquote>„Wy jesteście światłością świata&hellip;”</blockquote><cite>Mateusza 5:14&ndash;16</cite>",
+    "sec10.p1": "Nasze życie powinno wskazywać ludziom drogę do Boga. Dlatego zapytaj:",
+    "sec10.list": "<li>Jeśli odniosę sukces, kto na tym skorzysta?</li><li>Jeśli stanę się zamożny, kto na tym skorzysta?</li><li>Jeśli zyskam wpływy, kto na tym skorzysta?</li><li>Jeśli Bóg da mi możliwości, co z nimi zrobię?</li>",
+    "sec10.key": "Biblijny cel to nie tylko „Boże, pobłogosław mnie”. To „Boże, pobłogosław mnie, aby moje życie mogło stać się błogosławieństwem”.",
+
+    "questions.tag": "Pięć pytań do odkrywania celu",
+    "questions.h2": "Pięć sygnałów z centrum dowodzenia.<br><span style=\"color:var(--text-faint); font-size:.6em; font-family:var(--font-body); font-weight:400;\">Dotknij karty, aby odkryć.</span>",
+    "questions.hint2": "Dotknij, aby odkryć &rarr;",
+    "q1.q": "Co Bóg włożył we mnie?",
+    "q1.a": "Jakie mam dary, zdolności, pasje i brzemiona?",
+    "q2.q": "Co Bóg już złożył w moje ręce?",
+    "q2.a": "Jakie mam obecnie możliwości, relacje, zasoby i obowiązki?",
+    "q3.q": "Jakie problemy jestem w stanie rozwiązać?",
+    "q3.a": "Cel często splata się ze służbą.",
+    "q4.q": "Gdzie mogę uwielbiać Boga?",
+    "q4.a": "Twój cel powinien ostatecznie wskazywać ludziom drogę do Boga.",
+    "q5.q": "Czy jestem gotów poddać swoje plany?",
+    "q5.a": "To być może najważniejsze pytanie &mdash; ponieważ odkrywanie Bożego celu wymaga gotowości, by powiedzieć: <em>„Nie moja, lecz Twoja wola niech się stanie”</em>.",
+
+    "framework.tag": "Prosty model celu",
+    "framework.h2": "Orbita życia pełnego celu.",
+    "framework.stage1": "ETAP 01", "framework.stage2": "ETAP 02", "framework.stage3": "ETAP 03", "framework.stage4": "ETAP 04",
+    "framework.stage5": "ETAP 05", "framework.stage6": "ETAP 06", "framework.stage7": "ETAP 07",
+    "framework.s1": "POZNAJ BOGA",
+    "framework.s2": "STAWAJ SIĘ PODOBNY DO CHRYSTUSA",
+    "framework.s3": "ODKRYJ SWOJE DARY",
+    "framework.s4": "ROZWIJAJ SWOJE DARY",
+    "framework.s5": "SŁUŻ LUDZIOM",
+    "framework.s6": "UWIELBIAJ BOGA",
+    "framework.s7": "WPŁYWAJ NA ŚWIAT",
+    "framework.p": "To prosty sposób rozumienia biblijnego celu.",
+
+    "steps.tag": "Praktyczne kroki &mdash; co robić już od jutra?",
+    "steps.h2": "Sekwencja startu",
+    "step1": "<h4><span>01</span>Szukaj Boga</h4><p>Zacznij dzień od Boga, zanim zrobisz cokolwiek innego.</p><span class=\"verse-tag\">Mateusza 6:33</span>",
+    "step2": "<h4><span>02</span>Studiuj Pismo</h4><p>Poznawaj charakter i zasady Boga.</p>",
+    "step3": "<h4><span>03</span>Rozwijaj się</h4><p>Zdobywaj umiejętności i dąż do doskonałości.</p><span class=\"verse-tag\">Przysłów 22:29</span>",
+    "step4": "<h4><span>04</span>Służ</h4><p>Nie czekaj na wielką platformę. Zacznij tam, gdzie jesteś.</p>",
+    "step5": "<h4><span>05</span>Szukaj rady</h4><p>Ucz się od dojrzałych chrześcijan i tych, którzy przeszli tę drogę przed tobą.</p><span class=\"verse-tag\">Przysłów 11:14</span>",
+    "step6": "<h4><span>06</span>Zapisz swoją wizję</h4><p>Zapisz to, co według ciebie Bóg kładzie na twoje serce.</p>",
+    "step7": "<h4><span>07</span>Powierz to Bogu</h4><p><em>„Panie, utwierdź to, co od Ciebie pochodzi, i usuń to, co nie pochodzi.”</em></p><span class=\"verse-tag\">Przysłów 16:3</span>",
+    "step8": "<h4><span>08</span>Bądź wierny</h4><p>Nie gardź małymi początkami.</p>",
+
+    "video4.label": "Ilustracja &middot; Transmisja 04",
+    "video4.sub": "Małe początki &mdash; wstaw tutaj swój plik wideo",
+    "video4.caption": "Krótka, końcowa ilustracja lub świadectwo prowadzące do centralnego przesłania.",
+
+    "central.tag": "Centralne przesłanie",
+    "central.line1": "Zostałem stworzony przez Boga, dla Boga i dla dobrych uczynków.",
+    "central.line2": "Mój cel to nie tylko to, co ja chcę osiągnąć; to to, co Bóg chce osiągnąć przez życie Jemu poddane.",
+    "central.line3": "Dlatego moim zadaniem jest poznawać Boga, stawać się podobnym do Chrystusa, rozwijać to, co mi dał, służyć innym i wiernie iść tam, dokąd mnie prowadzi.",
+
+    "prayer.h2": "Końcowa transmisja do nieba",
+    "prayer.p1": "<em>„Ojcze,</em> dziękujemy Ci, że stworzyłeś nas celowo i przygotowałeś dla nas dobre uczynki. Według Efezjan 2:10, pomóż nam chodzić w dziełach, które dla nas przygotowałeś.",
+    "prayer.p2": "Naucz nas szukać najpierw Twojego Królestwa, według Mateusza 6:33. Usuń z nas egoistyczne ambicje, zagubienie i pragnienie budowania życia bez Ciebie.",
+    "prayer.p3": "Według Przysłów 16:3 powierzamy Ci nasze plany. Utwierdź to, co od Ciebie pochodzi, i usuń to, co nie pochodzi. Według Przysłów 16:9 kieruj naszymi krokami.",
+    "prayer.p4": "Pomóż nam trwać w Chrystusie, ponieważ według Jana 15:5, bez Niego nic nie możemy uczynić.",
+    "prayer.p5": "Kształtuj nasz charakter. Odnawiaj nasze umysły. Daj nam mądrość, by rozpoznać nasze dary, odwagę, by je rozwijać, i pokorę, by służyć nimi innym.",
+    "prayer.p6": "Według Psalmu 138:8, wypełnij Swój zamysł wobec każdej osoby tutaj obecnej. Niech nasze kariery, biznesy, edukacja, relacje, kościoły i codzienne życie przynoszą chwałę Twojemu imieniu.",
+    "prayer.p7": "A gdy wchodzimy w trudne sezony, przypominaj nam, według Rzymian 8:28, że Ty potrafisz sprawić, by wszystko współdziałało ku dobremu, zgodnie z Twoim zamysłem.",
+    "prayer.p8": "Niech nasze życie będzie nie tylko udane w oczach ludzi, ale wierne w Twoich oczach. Niech Chrystus będzie w nas widoczny. <em>W imieniu Jezusa, Amen.”</em>",
+
+    "final.quote": "Nie spędzaj całego życia, pytając: <em>„Jaki jest mój cel?”</em> Zacznij od pytania: <em>„Czy dziś kroczę z Bogiem?”</em> Bo gdy kroczysz z Tym, który cię stworzył, On może poprowadzić cię do tego, do czego cię stworzył.",
+
+    "footer.sub": "Rozkład biblijnego nauczania &middot; Lekcja pierwsza",
+    "nav.about": "O mnie",
+    "about.tag": "O twórcy",
+    "about.h2": "O mnie",
+    "about.p1": "Nazywam się Tafadzwa Daniel Kamanga &mdash; perkusista, web developer, grafik, entuzjasta technologii, miłośnik komiksów i Biblii oraz przedsiębiorca, który wierzy, że technologia i kreatywność mogą rozwiązywać realne problemy i służyć celowi większemu niż my sami.",
+    "about.p2": "Pochodzę z Bulawayo w Zimbabwe, a obecnie mieszkam w Polsce. Moja droga opiera się na nieustannym uczeniu się, kreatywności i chęci tworzenia wartościowych cyfrowych doświadczeń &mdash; od tworzenia stron internetowych i WordPressa po branding, design i marketing cyfrowy dla firm i organizacji.",
+    "about.p3": "Mam tytuł magistra zarządzania ze specjalizacją IT w biznesie &mdash; w mojej pracy badawczej analizowałem marketing cyfrowy i zarządzanie relacjami z klientem w międzynarodowych projektach e-biznesowych, porównując małe i średnie firmy w Polsce i Zimbabwe.",
+    "about.p4": "Poza ekranem pasjonuje mnie biznes, gry, komiksy, muzyka i rozwój osobisty &mdash; a moja wiara w Boga kształtuje sposób, w jaki na to wszystko patrzę. Ta strona jest małym wyrazem tego podejścia: użyciem kodu i designu do przekazania przesłania o celu.",
+    "about.tagline": "Buduj. Ucz się. Twórz. Rozwijaj się.",
+    "about.portfolio": "Portfolio"
+  }};
+
+  function captureEnglish(){
+    document.querySelectorAll('[data-i18n]').forEach(function(el){
+      var key = el.dataset.i18n;
+      if(!(key in I18N.en)) I18N.en[key] = el.innerHTML;
+    });
+    document.querySelectorAll('.orbit-nav button[data-label]').forEach(function(btn){
+      btn.dataset.labelEn = btn.dataset.label;
+    });
+  }
+
+  function applyLanguage(lang){
+    var dict = I18N[lang] || I18N.en;
+    document.querySelectorAll('[data-i18n]').forEach(function(el){
+      var key = el.dataset.i18n;
+      el.innerHTML = (dict[key] !== undefined) ? dict[key] : I18N.en[key];
+    });
+    document.querySelectorAll('.orbit-nav button').forEach(function(btn){
+      btn.dataset.label = (lang === 'pl' && btn.dataset.labelPl) ? btn.dataset.labelPl : btn.dataset.labelEn;
+    });
+    document.documentElement.lang = lang;
+    document.title = (lang === 'pl') ? TITLE_PL : TITLE_EN;
+    var metaDesc = document.querySelector('meta[name="description"]');
+    if(metaDesc) metaDesc.setAttribute('content', lang === 'pl' ? DESC_PL : DESC_EN);
+    document.querySelectorAll('.lang-switch button').forEach(function(b){
+      b.classList.toggle('active', b.dataset.lang === lang);
+    });
+  }
+
+  captureEnglish();
+
+  document.querySelectorAll('.lang-switch button').forEach(function(b){
+    b.addEventListener('click', function(){ applyLanguage(b.dataset.lang); });
+  });
+
+})();
+</script>
+</body>
+</html>
